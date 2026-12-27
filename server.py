@@ -6,9 +6,9 @@ import urllib.request
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-PORT = int(os.environ.get("BABY_OS_PORT", "8099"))
-DATA_FILE = os.environ.get("BABY_OS_DATA_FILE", "/data/baby_os_state.json")
-OPTIONS_FILE = os.environ.get("BABY_OS_OPTIONS_FILE", "/data/options.json")
+PORT = int(os.environ.get("babyops_PORT", "8099"))
+DATA_FILE = os.environ.get("babyops_DATA_FILE", "/data/babyops_state.json")
+OPTIONS_FILE = os.environ.get("babyops_OPTIONS_FILE", "/data/options.json")
 HA_TOKEN = os.environ.get("HA_SUPERVISOR_TOKEN", "")
 HA_API_URL = os.environ.get("HA_API_URL", "http://supervisor/core/api")
 INDEX_PATH = os.path.join(os.path.dirname(__file__), "index.html")
@@ -97,7 +97,7 @@ def compute_summary(state):
 
     return {
         "ready": True,
-        "baby_name": state.get("babyName", "Baby OS"),
+        "baby_name": state.get("babyName", "babyOPS"),
         "next_feed_in_min": next_feed_in_min,
         "feed_overdue": feed_overdue,
         "last_feed_time": last_feed.get("time") if last_feed else None,
@@ -162,64 +162,64 @@ def push_all_to_ha(state):
         return
 
     ha_set_state(
-        "sensor.baby_os_next_feed_in_min",
+        "sensor.babyops_next_feed_in_min",
         summary["next_feed_in_min"] if summary["next_feed_in_min"] is not None else "unknown",
         {
-            "friendly_name": "Baby OS Next Feed Countdown",
+            "friendly_name": "babyOPS Next Feed Countdown",
             "unit_of_measurement": "min",
             "icon": "mdi:baby-bottle-outline",
             "last_feed_time": summary["last_feed_time"],
         },
     )
     ha_set_state(
-        "binary_sensor.baby_os_feed_overdue",
+        "binary_sensor.babyops_feed_overdue",
         "on" if summary["feed_overdue"] else "off",
-        {"friendly_name": "Baby OS Feed Overdue", "icon": "mdi:clock-alert-outline"},
+        {"friendly_name": "babyOPS Feed Overdue", "icon": "mdi:clock-alert-outline"},
     )
     ha_set_state(
-        "sensor.baby_os_last_diaper",
+        "sensor.babyops_last_diaper",
         summary["last_diaper"] or "unknown",
         {
-            "friendly_name": "Baby OS Last Diaper",
+            "friendly_name": "babyOPS Last Diaper",
             "icon": "mdi:human-baby-changing-table",
             "last_time": summary["last_diaper_time"],
         },
     )
     ha_set_state(
-        "sensor.baby_os_last_sleep",
+        "sensor.babyops_last_sleep",
         summary["last_sleep_quality"] or "unknown",
         {
-            "friendly_name": "Baby OS Last Sleep",
+            "friendly_name": "babyOPS Last Sleep",
             "icon": "mdi:sleep",
             "last_time": summary["last_sleep_time"],
         },
     )
     ha_set_state(
-        "binary_sensor.baby_os_sleep_active",
+        "binary_sensor.babyops_sleep_active",
         "on" if summary["sleep_active"] else "off",
-        {"friendly_name": "Baby OS Sleep Timer Active", "device_class": "running", "icon": "mdi:crib"},
+        {"friendly_name": "babyOPS Sleep Timer Active", "device_class": "running", "icon": "mdi:crib"},
     )
     ha_set_state(
-        "sensor.baby_os_latest_temperature",
+        "sensor.babyops_latest_temperature",
         summary["latest_temp_c"] if summary["latest_temp_c"] is not None else "unknown",
         {
-            "friendly_name": "Baby OS Latest Temperature",
+            "friendly_name": "babyOPS Latest Temperature",
             "unit_of_measurement": "°C",
             "device_class": "temperature",
             "location": summary["latest_temp_loc"],
         },
     )
     ha_set_state(
-        "binary_sensor.baby_os_fever_alarm",
+        "binary_sensor.babyops_fever_alarm",
         "on" if summary["fever_alarm"] else "off",
-        {"friendly_name": "Baby OS Fever Alarm", "device_class": "problem", "icon": "mdi:thermometer-alert"},
+        {"friendly_name": "babyOPS Fever Alarm", "device_class": "problem", "icon": "mdi:thermometer-alert"},
     )
     nm = summary["next_med"]
     ha_set_state(
-        "sensor.baby_os_next_medicine",
+        "sensor.babyops_next_medicine",
         nm["due_in_min"] if nm else "unknown",
         {
-            "friendly_name": "Baby OS Next Medicine",
+            "friendly_name": "babyOPS Next Medicine",
             "unit_of_measurement": "min",
             "medicine_name": nm["name"] if nm else None,
             "icon": "mdi:pill",
@@ -299,7 +299,7 @@ class BabyOSHandler(BaseHTTPRequestHandler):
                 st.setdefault("events", []).append(payload)
                 save_state(st)
             push_all_to_ha(st)
-            ha_fire_event("baby_os_event", payload)
+            ha_fire_event("babyops_event", payload)
             self._send_json(200, {"ok": True, "event": payload})
         else:
             self._send_json(404, {"error": "Not found"})
@@ -312,5 +312,5 @@ if __name__ == "__main__":
     t = threading.Thread(target=periodic_sync, daemon=True)
     t.start()
     server = ThreadingHTTPServer(("0.0.0.0", PORT), BabyOSHandler)
-    print(f"Baby OS listening on 0.0.0.0:{PORT}")
+    print(f"babyOPS listening on 0.0.0.0:{PORT}")
     server.serve_forever()

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Baby OS v1.3.0 - Unified Baby Tracker</title>
+  <title>babyOPS v1.3.3 - Common Baby Operating Picture</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -157,7 +157,7 @@
         <div id="card-diaper-stock" class="card-surface rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3 shadow-sm flex flex-col justify-between gap-2">
           <div class="min-w-0">
             <div class="text-xs font-bold text-slate-600 dark:text-slate-300 flex items-center gap-1 flex-wrap">
-              <span>Diapers</span>
+              <span>🧷 Diapers</span>
               <span id="diaper-stock-low-badge" class="hidden px-1.5 py-0.5 rounded bg-rose-100 dark:bg-rose-900/60 text-rose-700 dark:text-rose-200 text-[10px] font-extrabold">LOW</span>
             </div>
             <div id="diaper-stock-text" class="text-sm font-black tabular mt-0.5">-- diapers</div>
@@ -171,14 +171,15 @@
         <div id="card-milk-stock" class="card-surface rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3 shadow-sm flex flex-col justify-between gap-2">
           <div class="min-w-0">
             <div class="text-xs font-bold text-slate-600 dark:text-slate-300 flex items-center gap-1 flex-wrap">
-              <span>Milk Bags</span>
-              <span id="milk-stock-low-badge" class="hidden px-1.5 py-0.5 rounded bg-rose-100 dark:bg-rose-900/60 text-rose-700 dark:text-rose-200 text-[10px] font-extrabold">LOW</span>
+              <span>🥛 Milk Bank</span>
+              <span id="milk-stock-low-badge" class="hidden px-1.5 py-0.5 rounded bg-rose-100 dark:bg-rose-900/60 text-rose-700 dark:text-rose-200 text-[10px] font-extrabold">LOW BAGS</span>
+              <span id="milk-bank-low-badge" class="hidden px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/60 text-amber-800 dark:text-amber-200 text-[10px] font-extrabold">LOW ML</span>
             </div>
-            <div id="milk-stock-text" class="text-sm font-black tabular mt-0.5">-- bags</div>
-            <div id="milk-stock-vol" class="text-[10px] text-slate-400 tabular">0 ml stored</div>
+            <div id="milk-stock-text" class="text-sm font-black tabular mt-0.5">-- empty bags</div>
+            <div id="milk-stock-vol" class="text-sm font-black tabular mt-0.5">0 ml stored</div>
           </div>
           <div class="flex items-center gap-1">
-            <button type="button" onclick="adjustMilkStock(5)" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold">+5</button>
+            <button type="button" onclick="adjustEmptyBags(5)" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold">+5 Empty</button>
             <button type="button" onclick="openMilkStockModal()" class="flex-1 px-2 py-1 rounded-lg accent-bg text-[11px] font-bold">Restock</button>
           </div>
         </div>
@@ -196,7 +197,7 @@
         <div data-tile-id="feed-timer" class="tile-card card-surface rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3 shadow-sm flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between gap-1">
-              <span class="text-xs font-bold text-slate-600 dark:text-slate-300">🤱 Feed Timer</span>
+              <span class="text-xs font-bold text-slate-600 dark:text-slate-300">🤱 Feed</span>
               <div class="tile-move-controls hidden gap-1">
                 <button type="button" onclick="moveTile('feed-timer', -1)" class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-[10px]">↑</button>
                 <button type="button" onclick="moveTile('feed-timer', 1)" class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-[10px]">↓</button>
@@ -276,7 +277,7 @@
         <div class="grid grid-cols-3 sm:grid-cols-4 gap-2">
           <button type="button" data-log="breastfeed" class="quick-log-btn p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 text-xs font-bold flex flex-col items-center gap-1 hover:border-emerald-400"><span class="text-lg">🤱</span><span>Breastfeed</span></button>
           <button type="button" data-log="pump" class="quick-log-btn p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 text-xs font-bold flex flex-col items-center gap-1 hover:border-emerald-400"><span class="text-lg">🧴</span><span>Pump</span></button>
-          <button type="button" data-log="bottle" class="quick-log-btn p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 text-xs font-bold flex flex-col items-center gap-1 hover:border-emerald-400"><span class="text-lg">🍼</span><span>Bottle</span></button>
+          <button type="button" data-log="bottle" class="quick-log-btn p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 text-xs font-bold flex flex-col items-center gap-1 hover:border-emerald-400"><span class="text-lg">🍼</span><span>Bottle feed</span></button>
           <button type="button" data-log="solids" class="quick-log-btn p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 text-xs font-bold flex flex-col items-center gap-1 hover:border-emerald-400"><span class="text-lg">🥣</span><span>Solids</span></button>
           <button type="button" data-log="diaper" class="quick-log-btn p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 text-xs font-bold flex flex-col items-center gap-1 hover:border-emerald-400"><span class="text-lg">🧷</span><span>Diaper</span></button>
           <button type="button" data-log="sleep" class="quick-log-btn p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 text-xs font-bold flex flex-col items-center gap-1 hover:border-emerald-400"><span class="text-lg">😴</span><span>Sleep</span></button>
@@ -380,6 +381,7 @@
             <button type="button" onclick="setHealthCat('checkups')" id="hcat-checkups" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800">Health checkups</button>
             <button type="button" onclick="setHealthCat('dental')" id="hcat-dental" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800">Dental</button>
           </div>
+          <button type="button" onclick="openCustomVaccineModal()" class="px-2.5 py-1 rounded-lg accent-bg text-xs font-bold shrink-0">+ Custom Vax</button>
         </div>
         <label class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
           <input type="checkbox" id="health-show-past" class="rounded" />
@@ -400,10 +402,32 @@
         </div>
         <div class="card-surface rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3.5 shadow-sm space-y-2.5">
           <div class="flex items-center justify-between gap-2">
-            <h2 class="text-sm font-extrabold">Breast Milk Bags</h2>
-            <button type="button" onclick="openMilkStockModal()" class="px-2.5 py-1 rounded-lg accent-bg text-xs font-bold">Restock Bags</button>
+            <h2 class="text-sm font-extrabold">Supplies and Milk Bank</h2>
+            <button type="button" onclick="openMilkStockModal()" class="px-2.5 py-1 rounded-lg accent-bg text-xs font-bold">Restock</button>
           </div>
           <div id="supplies-milk-summary" class="text-xs space-y-1"></div>
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            <button type="button" onclick="adjustEmptyBags(-1)" class="px-2.5 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-700 text-xs font-bold">-1 Empty</button>
+            <button type="button" onclick="adjustEmptyBags(10)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">+10 Empty</button>
+          </div>
+        </div>
+        <div class="card-surface rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3.5 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-extrabold">🗳️ Other Supplies</h2>
+            <button type="button" onclick="openOtherSupplyModal()" class="px-2.5 py-1 rounded-lg accent-bg text-xs font-bold">+ Add Item</button>
+          </div>
+          <div id="supplies-other-list" class="space-y-2"></div>
+        </div>
+        <div class="card-surface rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3.5 shadow-sm space-y-2.5">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Supplies Backup</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="exportSuppliesJSON()" class="py-2 rounded-xl bg-sky-100 dark:bg-sky-900/50 text-sky-800 dark:text-sky-100 text-xs font-bold">Export Supplies</button>
+            <label class="py-2 rounded-xl bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-100 text-xs font-bold text-center cursor-pointer">
+              Import Supplies
+              <input type="file" id="inp-import-supplies" accept="application/json" class="hidden" onchange="importSuppliesJSON(this)" />
+            </label>
+          </div>
+          <p class="text-[10px] text-slate-400">Saves or restores only inventory for the active child without touching logs or timers.</p>
         </div>
       </section>
 
@@ -474,7 +498,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'baby_os_state_v5';
+    const STORAGE_KEY = 'babyops_state_v5';
     const DEFAULT_TILES = ['feed-timer', 'pump-timer', 'sleep-timer', 'tummy-timer'];
     const HEALTH_EVENT_TYPES = new Set(['medicine', 'temperature', 'milestone']);
 
@@ -500,6 +524,12 @@
       { id: 'dtap3', cat: 'immunizations', regions: ['US'], mergeKey: 'dtap3', startMo: 6, endMo: 7, title: 'DTaP / Hib / IPV / PCV / HepB #3 (US)', info: 'Third US primary dose; seasonal flu shot eligible at 6 months.' },
       { id: 'mmr1', cat: 'immunizations', regions: ['DE', 'US', 'CH'], mergeKey: 'mmr1', startMo: 9, endMo: 15, title: 'MMR #1 & Varicella #1 (CH 9m / DE 11m / US 12m)', info: 'Measles, mumps, rubella, and chickenpox first dose.' },
       { id: 'ch-6in1-3', cat: 'immunizations', regions: ['CH'], startMo: 12, endMo: 12.5, title: '6-in-1 Booster #3 (12 mos) (CH BAG)', info: 'Swiss 3rd primary dose of DTPa-IPV-Hib-HBV + PCV booster.' },
+      { id: 'rsv-mab', cat: 'immunizations', regions: ['DE', 'US', 'CH'], mergeKey: 'rsv-mab', startMo: 0, endMo: 8, title: 'RSV Monoclonal Antibody (Nirsevimab)', info: 'Single seasonal dose for infants entering first RSV season (DE/US/CH).' },
+      { id: 'mmr2', cat: 'immunizations', regions: ['DE', 'US', 'CH'], mergeKey: 'mmr2', startMo: 12, endMo: 24, title: 'MMR #2 & Varicella #2 (CH 12m / DE 15m / US 15-18m)', info: 'Second dose of measles, mumps, rubella, and varicella.' },
+      { id: 'menb-de', cat: 'immunizations', regions: ['DE'], startMo: 2, endMo: 15, title: 'Meningococcal B (MenB) Series (DE STIKO)', info: 'Primary doses around 2-4m and booster around 12-15m.' },
+      { id: 'menb-ch', cat: 'immunizations', regions: ['CH'], startMo: 3, endMo: 18, title: 'Meningococcal B (MenB) Series (CH EKIF)', info: 'Primary doses around 3-5m and booster around 12-18m.' },
+      { id: 'hepa-us', cat: 'immunizations', regions: ['US'], startMo: 12, endMo: 23, title: 'Hepatitis A #1-#2 (US CDC)', info: 'Two doses spaced at least 6 months apart between 12 and 23 months.' },
+      { id: 'menacwy-ch', cat: 'immunizations', regions: ['CH'], startMo: 23, endMo: 25, title: 'MenACWY Dose (24 mos) (CH EKIF)', info: 'Quadrivalent meningococcal dose around 24 months.' },
 
       // CHECKUPS - DE
       { id: 'u1', cat: 'checkups', regions: ['DE'], startMo: 0, endMo: 0.03, title: 'U1 Birth Checkup (Day 0) (DE)', info: 'Apgar score, birth weight/length/head, vitamin K #1.' },
@@ -508,6 +538,7 @@
       { id: 'u4', cat: 'checkups', regions: ['DE'], startMo: 3, endMo: 4, title: 'U4 Checkup (3–4 mos) (DE)', info: 'Mobility, head control, visual/auditory tracking, vaccines.' },
       { id: 'u5', cat: 'checkups', regions: ['DE'], startMo: 6, endMo: 7, title: 'U5 Checkup (6–7 mos) (DE)', info: 'Muscle tone, sitting readiness, solids introduction.' },
       { id: 'u6', cat: 'checkups', regions: ['DE'], startMo: 10, endMo: 12, title: 'U6 Checkup (10–12 mos) (DE)', info: 'Standing/crawling, pincer grasp, speech/babbling.' },
+      { id: 'u7', cat: 'checkups', regions: ['DE'], startMo: 21, endMo: 24, title: 'U7 Checkup (21–24 mos) (DE)', info: 'Toddler speech, walking, social interaction, and dental check.' },
 
       // CHECKUPS - US
       { id: 'us-nb', cat: 'checkups', regions: ['US'], startMo: 0.3, endMo: 0.6, title: 'Well-child visit (2 weeks) (US)', info: 'Weight check, feeding review, jaundice & cord check.' },
@@ -515,6 +546,9 @@
       { id: 'us-4m', cat: 'checkups', regions: ['US'], startMo: 4, endMo: 4.5, title: 'Well-child visit (4 months) (US)', info: 'Rolling readiness, growth check, sleep routines.' },
       { id: 'us-6m', cat: 'checkups', regions: ['US'], startMo: 6, endMo: 7, title: 'Well-child visit (6 months) (US)', info: 'Developmental screen, solids/allergens, vaccines.' },
       { id: 'us-12m', cat: 'checkups', regions: ['US'], startMo: 12, endMo: 13, title: 'Well-child visit (12 months) (US)', info: 'Anemia/lead screen, walking milestones, MMR/Varicella.' },
+      { id: 'us-15m', cat: 'checkups', regions: ['US'], startMo: 15, endMo: 16, title: 'Well-child visit (15 months) (US)', info: 'Growth, vocabulary, vaccines, and safety review.' },
+      { id: 'us-18m', cat: 'checkups', regions: ['US'], startMo: 18, endMo: 19, title: 'Well-child visit (18 months) (US)', info: 'Autism screening, DTaP/Hib boosters, and mobility check.' },
+      { id: 'us-24m', cat: 'checkups', regions: ['US'], startMo: 24, endMo: 25, title: 'Well-child visit (24 months) (US)', info: 'Toddler developmental screen, speech, and dental check.' },
 
       // CHECKUPS - CH
       { id: 'ch-1m', cat: 'checkups', regions: ['CH'], startMo: 0.9, endMo: 1.3, title: '1-Month Checkup (Vorsorge 1M) (CH)', info: 'Hip ultrasound check, Vitamin K #3 (if breastfed), weight & reflexes.' },
@@ -523,6 +557,8 @@
       { id: 'ch-6m', cat: 'checkups', regions: ['CH'], startMo: 5.8, endMo: 6.5, title: '6-Month Checkup (Vorsorge 6M) (CH)', info: 'Solids guidance, growth curve, developmental check.' },
       { id: 'ch-9m', cat: 'checkups', regions: ['CH'], startMo: 8.8, endMo: 9.5, title: '9-Month Checkup (Vorsorge 9M) (CH)', info: 'MMR #1 + Varicella planning, sitting/crawling check.' },
       { id: 'ch-12m', cat: 'checkups', regions: ['CH'], startMo: 11.8, endMo: 12.6, title: '12-Month Checkup (Vorsorge 12M) (CH)', info: '1-year developmental exam, 6-in-1 booster, dental guidance.' },
+      { id: 'ch-18m', cat: 'checkups', regions: ['CH'], startMo: 17.5, endMo: 18.6, title: '18-Month Checkup (Vorsorge 18M) (CH)', info: 'Toddler motor, language, and vision/hearing check.' },
+      { id: 'ch-24m', cat: 'checkups', regions: ['CH'], startMo: 23.5, endMo: 24.8, title: '24-Month Checkup (Vorsorge 24M) (CH)', info: 'Two-year checkup and dental exam follow-up.' },
 
       // DENTAL
       { id: 'dent-us-6m', cat: 'dental', regions: ['US'], startMo: 6, endMo: 8, title: 'First tooth & fluoride check (AAP/US)', info: 'Check first tooth eruption, oral hygiene guidance.' },
@@ -531,7 +567,9 @@
       { id: 'dent-us-12m', cat: 'dental', regions: ['US'], startMo: 12, endMo: 14, title: 'First dental visit / Dental Home (AAPD/US)', info: 'Inspect erupting teeth, fluoride varnish & bottle weaning.' },
       { id: 'dent-de-fu2', cat: 'dental', regions: ['DE'], startMo: 12, endMo: 24, title: 'FU2 Dental exam (DE)', info: 'Check primary teeth, gums, jaw alignment.' },
       { id: 'dent-us-18m', cat: 'dental', regions: ['US'], startMo: 18, endMo: 20, title: 'Routine 6-month dental checkup (US)', info: 'Routine exam, plaque check, fluoride varnish.' },
-      { id: 'dent-de-fu3', cat: 'dental', regions: ['DE'], startMo: 24, endMo: 36, title: 'FU3 Dental exam (DE)', info: 'Full toddler dental checkup & caries prevention.' }
+      { id: 'dent-de-fu3', cat: 'dental', regions: ['DE'], startMo: 24, endMo: 36, title: 'FU3 Dental exam (DE)', info: 'Full toddler dental checkup & caries prevention.' },
+      { id: 'dent-us-24m', cat: 'dental', regions: ['US'], startMo: 24, endMo: 26, title: 'Routine 6-month dental checkup (24m) (US)', info: 'Exam, brushing review, and fluoride varnish.' },
+      { id: 'dent-ch-24m', cat: 'dental', regions: ['CH'], startMo: 23.5, endMo: 25.5, title: '24-Month Dental Checkup (CH)', info: 'Primary dentition check and oral hygiene review.' }
     ];
 
     const WHO_DATA = {
@@ -557,7 +595,8 @@
         lastPrunedMonth: currentMonthKey(),
       diaperStock: { count: 0, size: 'Newborn', lowAlert: 20 },
       diaperSizes: { Newborn: 0, 'Size 1': 0, 'Size 2': 0, 'Size 3': 0, 'Size 4': 0 },
-      milkStock: { bags: 0, totalMl: 0, avgBagMl: 150, lowAlert: 10 },
+      milkStock: { bags: 0, totalMl: 0, emptyBags: 0, storedBags: 0, storedMl: 0, maxBagMl: 180, avgBagMl: 150, lowAlert: 10 },
+      otherSupplies: [],
       scheduleDone: {},
       scheduleDetails: {},
       events: [],
@@ -579,7 +618,7 @@
     function defaultState() {
       const c = createBlankChild('child_1', 'Baby 1', 'girl');
       return {
-        version: '1.3.0',
+        version: '1.3.3',
         activeChildId: c.id,
         children: [c],
         handoffNote: '',
@@ -607,7 +646,12 @@
     if (c.diaperStock.size && !(c.diaperStock.size in c.diaperSizes)) {
       c.diaperSizes[c.diaperStock.size] = c.diaperStock.count || 0;
     }
-    if (!c.milkStock) c.milkStock = { bags: 0, totalMl: 0, avgBagMl: 150, lowAlert: 10 };
+    if (!c.milkStock) c.milkStock = { bags: 0, totalMl: 0, emptyBags: 0, storedBags: 0, storedMl: 0, maxBagMl: 180, avgBagMl: 150, lowAlert: 10 };
+    if (typeof c.milkStock.emptyBags !== 'number') c.milkStock.emptyBags = 0;
+    if (typeof c.milkStock.storedBags !== 'number') c.milkStock.storedBags = Number(c.milkStock.bags || 0);
+    if (typeof c.milkStock.storedMl !== 'number') c.milkStock.storedMl = Number(c.milkStock.totalMl || 0);
+    c.milkStock.maxBagMl = 180;
+    if (!Array.isArray(c.otherSupplies)) c.otherSupplies = [];
     if (c.timers?.feed && typeof c.timers.feed.countdownRemainingMs !== 'number') {
       c.timers.feed.countdownRemainingMs = 0;
     }
@@ -796,7 +840,7 @@
     const txtEl = document.getElementById('diaper-stock-text');
     const badgeEl = document.getElementById('diaper-stock-low-badge');
     if (txtEl) txtEl.textContent = `${count} left${ds.size ? ` • ${ds.size}` : ''}`;
-    if (badgeEl) badgeEl.classList.toggle('hidden', count > (ds.lowAlert || 0));
+    if (badgeEl) badgeEl.classList.toggle('hidden', count > Number(ds.lowAlert ?? 20));
   }
 
   function adjustDiaperStock(delta) {
@@ -865,63 +909,98 @@
   }
 
   // Breast Milk Bag Inventory
+  function syncMilkTotals(ms) {
+    ms.emptyBags = Math.max(0, Number(ms.emptyBags || 0));
+    ms.storedMl = Math.max(0, Number(ms.storedMl || 0));
+    ms.maxBagMl = 180;
+    delete ms.storedBags;
+    ms.bags = ms.emptyBags;
+    ms.totalMl = ms.storedMl;
+  }
+  function syncMilkBank(ms) { syncMilkTotals(ms); }
+
   function renderMilkStock() {
     const c = getChild();
-    const ms = c.milkStock || { bags: 0, totalMl: 0, avgBagMl: 150, lowAlert: 10 };
+    const ms = c.milkStock;
+    syncMilkTotals(ms);
     const txtEl = document.getElementById('milk-stock-text');
     const volEl = document.getElementById('milk-stock-vol');
     const badgeEl = document.getElementById('milk-stock-low-badge');
-    if (txtEl) txtEl.textContent = `${ms.bags || 0} bags`;
-    if (volEl) volEl.textContent = `${ms.totalMl || 0} ml stored`;
-    if (badgeEl) badgeEl.classList.toggle('hidden', (ms.bags || 0) > (ms.lowAlert || 0));
+    if (txtEl) txtEl.textContent = `${ms.emptyBags} empty bags`;
+    if (volEl) volEl.textContent = `${ms.storedMl} ml stored (max 180 ml/bag)`;
+    const bagLow = Math.max(0, Number(ms.lowAlert ?? 10));
+    const bankLow = Math.max(0, Number(ms.lowBankMl ?? 500));
+    const bankBadge = document.getElementById('milk-bank-low-badge');
+    if (badgeEl) badgeEl.classList.toggle('hidden', ms.emptyBags > bagLow);
+    if (bankBadge) bankBadge.classList.toggle('hidden', ms.storedMl > bankLow);
+  }
+
+  function adjustEmptyBags(delta) {
+    const c = getChild();
+    const ms = c.milkStock;
+    const prev = { ...ms };
+    ms.emptyBags = Math.max(0, Number(ms.emptyBags || 0) + delta);
+    syncMilkTotals(ms);
+    saveState(); renderAll();
+    toast(`Empty bags: ${ms.emptyBags}`, () => { c.milkStock = prev; saveState(); renderAll(); });
   }
 
   function adjustMilkStock(deltaBags) {
     const c = getChild();
     const ms = c.milkStock;
     const prev = { ...ms };
-    const avg = ms.avgBagMl || 150;
-    ms.bags = Math.max(0, (ms.bags || 0) + deltaBags);
-    ms.totalMl = Math.max(0, (ms.totalMl || 0) + deltaBags * avg);
-    saveState();
-    renderAll();
-    toast(`Milk bags: ${ms.bags} (${deltaBags >= 0 ? '+' : ''}${deltaBags})`, () => {
-      c.milkStock = prev;
-      saveState();
-      renderAll();
-    });
+    const perBag = Math.min(180, Math.max(10, Number(ms.avgBagMl || 150)));
+    if (deltaBags > 0) {
+      const usedEmpty = Math.min(ms.emptyBags || 0, deltaBags);
+      ms.emptyBags = Math.max(0, (ms.emptyBags || 0) - usedEmpty);
+      ms.storedBags = (ms.storedBags || 0) + deltaBags;
+      ms.storedMl = (ms.storedMl || 0) + deltaBags * perBag;
+    } else if (deltaBags < 0) {
+      const rem = Math.min(ms.storedBags || 0, Math.abs(deltaBags));
+      const avgPerStored = ms.storedBags > 0 ? Math.round(ms.storedMl / ms.storedBags) : perBag;
+      ms.storedBags = Math.max(0, (ms.storedBags || 0) - rem);
+      ms.storedMl = Math.max(0, (ms.storedMl || 0) - rem * avgPerStored);
+    }
+    syncMilkTotals(ms);
+    saveState(); renderAll();
+    toast(`Stored bags: ${ms.storedBags} (${ms.storedMl} ml)`, () => { c.milkStock = prev; saveState(); renderAll(); });
   }
 
   function openMilkStockModal() {
     const c = getChild();
-    const ms = c.milkStock || { bags: 0, totalMl: 0, avgBagMl: 150, lowAlert: 10 };
-    openModal('Breast Milk Bags', `
+    const ms = c.milkStock || { emptyBags: 0, storedMl: 0, lowAlert: 10, lowBankMl: 500 };
+    openModal('Milk Bank', `
       <div class="grid grid-cols-2 gap-2">
-        <label class="block text-xs font-bold">Bags in Stock
-          <input id="ms-bags" type="number" min="0" value="${ms.bags || 0}" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+        <label class="block text-xs font-bold">Empty Bags
+          <input id="ms-empty" type="number" min="0" value="${ms.emptyBags ?? ms.bags ?? 0}" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
         </label>
-        <label class="block text-xs font-bold">Total Volume (ml)
-          <input id="ms-ml" type="number" min="0" value="${ms.totalMl || 0}" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+        <label class="block text-xs font-bold">Stored Milk in Bags (ml)
+          <input id="ms-ml" type="number" min="0" value="${ms.storedMl ?? ms.totalMl ?? 0}" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
         </label>
       </div>
       <div class="grid grid-cols-2 gap-2">
-        <label class="block text-xs font-bold">Avg ml / Bag
-          <input id="ms-avg" type="number" min="10" value="${ms.avgBagMl || 150}" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
-        </label>
-        <label class="block text-xs font-bold">Low Alert (bags)
+        <label class="block text-xs font-bold">Low Empty-Bag Alert
           <input id="ms-low" type="number" min="0" value="${ms.lowAlert ?? 10}" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
         </label>
+        <label class="block text-xs font-bold">Low Milk Bank Alert (ml)
+          <input id="ms-low-ml" type="number" min="0" value="${ms.lowBankMl ?? 500}" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+        </label>
       </div>
-      <button type="button" id="ms-save" class="w-full py-2.5 rounded-xl accent-bg font-bold">Save Milk Stock</button>
+      <button type="button" id="ms-save" class="w-full py-2.5 rounded-xl accent-bg font-bold">Save Milk Bank</button>
     `);
     document.getElementById('ms-save').onclick = () => {
+      const emptyBags = Math.max(0, Number(document.getElementById('ms-empty').value || 0));
+      const storedMl = Math.max(0, Number(document.getElementById('ms-ml').value || 0));
       c.milkStock = {
-        bags: Math.max(0, Number(document.getElementById('ms-bags').value || 0)),
-        totalMl: Math.max(0, Number(document.getElementById('ms-ml').value || 0)),
-        avgBagMl: Math.max(10, Number(document.getElementById('ms-avg').value || 150)),
-        lowAlert: Math.max(0, Number(document.getElementById('ms-low').value || 0))
+        emptyBags,
+        storedMl,
+        bags: emptyBags,
+        totalMl: storedMl,
+        maxBagMl: 180,
+        lowAlert: Math.max(0, Number(document.getElementById('ms-low').value || 0)),
+        lowBankMl: Math.max(0, Number(document.getElementById('ms-low-ml').value || 0))
       };
-      saveState(); renderAll(); closeModal(); toast('Milk bag inventory updated');
+      saveState(); renderAll(); closeModal(); toast('Milk bank updated');
     };
   }
 
@@ -951,9 +1030,11 @@
     const msWrap = document.getElementById('supplies-milk-summary');
     if (msWrap) {
       const ms = c.milkStock || { bags: 0, totalMl: 0, avgBagMl: 150, lowAlert: 10 };
+      syncMilkTotals(ms);
       msWrap.innerHTML = `
-        <div class="flex justify-between"><span class="text-slate-500">Bags in stock</span><span class="font-bold tabular">${ms.bags || 0}</span></div>
-        <div class="flex justify-between"><span class="text-slate-500">Total volume</span><span class="font-bold tabular">${ms.totalMl || 0} ml</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Empty clean bags</span><span class="font-bold tabular">${ms.emptyBags}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Stored volume</span><span class="font-bold tabular">${ms.storedMl} ml</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Max bag capacity</span><span class="font-bold tabular">180 ml</span></div>
         <div class="flex justify-between"><span class="text-slate-500">Low alert threshold</span><span class="font-bold tabular">${ms.lowAlert ?? 10} bags</span></div>`;
     }
   }
@@ -972,6 +1053,125 @@
       saveState();
       renderAll();
     });
+  }
+
+  function renderOtherSupplies() {
+    const c = getChild();
+    const wrap = document.getElementById('supplies-other-list');
+    if (!wrap) return;
+    const list = Array.isArray(c.otherSupplies) ? c.otherSupplies : [];
+    if (!list.length) {
+      wrap.innerHTML = '<p class="text-xs text-slate-500 dark:text-slate-400">No custom supplies yet. Tap + Add Item.</p>';
+      return;
+    }
+    wrap.innerHTML = list.map(item => {
+      const qty = Number(item.qty || 0);
+      const low = Number(item.lowAlert ?? 1);
+      const isLow = qty <= low;
+      return `
+        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-xs font-bold truncate">${(item.name || 'Item').replace(/</g, '&lt;')} ${isLow ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px]">LOW</span>' : ''}</div>
+            <div class="text-sm font-black tabular">${qty} ${item.unit || 'pcs'} <span class="text-[10px] font-normal text-slate-400">(alert &le; ${low})</span></div>
+          </div>
+          <div class="flex gap-1 shrink-0">
+            <button type="button" onclick="adjustOtherSupply('${item.id}', -1)" class="px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-xs font-bold">-1</button>
+            <button type="button" onclick="adjustOtherSupply('${item.id}', 1)" class="px-2 py-1 rounded-lg accent-bg text-xs font-bold">+1</button>
+            <button type="button" onclick="openOtherSupplyModal('${item.id}')" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">Edit</button>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function adjustOtherSupply(id, delta) {
+    const c = getChild();
+    const item = (c.otherSupplies || []).find(x => x.id === id);
+    if (!item) return;
+    const prevQty = Number(item.qty || 0);
+    item.qty = Math.max(0, prevQty + delta);
+    saveState();
+    renderOtherSupplies();
+    toast(`${item.name}: ${item.qty} ${item.unit || 'pcs'}`, () => {
+      item.qty = prevQty;
+      saveState();
+      renderOtherSupplies();
+    });
+  }
+
+  function openOtherSupplyModal(editId = null) {
+    const c = getChild();
+    if (!Array.isArray(c.otherSupplies)) c.otherSupplies = [];
+    const item = editId ? c.otherSupplies.find(x => x.id === editId) : null;
+    openModal(item ? 'Edit Supply Item' : 'Add Supply Item', `
+      <label class="block text-xs font-bold">Item Name<input id="os-name" type="text" value="${(item?.name || '').replace(/"/g, '&quot;')}" placeholder="e.g. Wipes, Aquaphor, Vitamin D" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" /></label>
+      <div class="grid grid-cols-3 gap-2">
+        <label class="block text-xs font-bold">Qty<input id="os-qty" type="number" min="0" value="${item?.qty ?? 1}" class="mt-1 w-full rounded-xl px-2 py-2 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" /></label>
+        <label class="block text-xs font-bold">Unit<input id="os-unit" type="text" value="${(item?.unit || 'packs').replace(/"/g, '&quot;')}" placeholder="packs, tubes" class="mt-1 w-full rounded-xl px-2 py-2 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" /></label>
+        <label class="block text-xs font-bold">Low At<input id="os-low" type="number" min="0" value="${item?.lowAlert ?? 1}" class="mt-1 w-full rounded-xl px-2 py-2 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" /></label>
+      </div>
+      <div class="flex gap-2">
+        ${item ? `<button type="button" id="os-del" class="px-4 py-2.5 rounded-xl bg-rose-100 text-rose-700 font-bold">Delete</button>` : ''}
+        <button type="button" id="os-save" class="flex-1 py-2.5 rounded-xl accent-bg font-bold">Save Item</button>
+      </div>
+    `);
+    document.getElementById('os-save').onclick = () => {
+      const name = document.getElementById('os-name').value.trim() || 'Supply Item';
+      const qty = Math.max(0, Number(document.getElementById('os-qty').value || 0));
+      const unit = document.getElementById('os-unit').value.trim() || 'pcs';
+      const lowAlert = Math.max(0, Number(document.getElementById('os-low').value || 0));
+      if (item) {
+        item.name = name; item.qty = qty; item.unit = unit; item.lowAlert = lowAlert;
+      } else {
+        c.otherSupplies.push({ id: 'sup_' + Date.now(), name, qty, unit, lowAlert });
+      }
+      saveState(); renderOtherSupplies(); closeModal(); toast('Supply item saved');
+    };
+    const del = document.getElementById('os-del');
+    if (del && item) {
+      del.onclick = () => {
+        c.otherSupplies = c.otherSupplies.filter(x => x.id !== item.id);
+        saveState(); renderOtherSupplies(); closeModal(); toast('Supply item deleted');
+      };
+    }
+  }
+
+  function exportSuppliesJSON() {
+    const c = getChild();
+    const payload = {
+      app: 'babyops-supplies',
+      childName: c.name,
+      diaperStock: c.diaperStock,
+      diaperSizes: c.diaperSizes,
+      milkStock: c.milkStock,
+      otherSupplies: c.otherSupplies || []
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `babyops-supplies-${c.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast('Supplies exported');
+  }
+
+  function importSuppliesJSON(input) {
+    const f = input.files && input.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const data = JSON.parse(r.result);
+        const c = getChild();
+        if (data.diaperStock) c.diaperStock = { ...c.diaperStock, ...data.diaperStock };
+        if (data.diaperSizes && typeof data.diaperSizes === 'object') c.diaperSizes = { ...data.diaperSizes };
+        if (data.milkStock) c.milkStock = { ...c.milkStock, ...data.milkStock };
+        if (Array.isArray(data.otherSupplies)) c.otherSupplies = data.otherSupplies;
+        saveState(); renderAll(); toast('Supplies imported');
+      } catch (e) { toast('Invalid supplies JSON'); }
+      input.value = '';
+    };
+    r.readAsText(f);
   }
 
 
@@ -1002,6 +1202,11 @@
         ]);
       });
 
+      // Custom vaccines
+      c.events.filter(e => e.type === 'vaccine').sort((a, b) => new Date(a.time) - new Date(b.time)).forEach(e => {
+        rows.push(['Custom Vaccine', e.time.slice(0, 16).replace('T', ' '), e.vaccineName || 'Custom Vaccine', e.expiration ? `Exp ${e.expiration}` : 'Logged', [e.brand, e.lot ? `Lot ${e.lot}` : '', e.site].filter(Boolean).join(' / '), '', e.notes || '']);
+      });
+
       // Temperature & Medicine events
       c.events.filter(e => e.type === 'temperature' || e.type === 'medicine')
         .sort((a, b) => new Date(a.time) - new Date(b.time))
@@ -1022,12 +1227,26 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `baby-os-pediatric-${c.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${new Date().toISOString().slice(0,10)}.csv`;
+      a.download = `babyops-pediatric-${c.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${new Date().toISOString().slice(0,10)}.csv`;
       a.click();
       URL.revokeObjectURL(url);
       toast('Pediatric CSV downloaded!');
     }
 
+    function normalizeMilkLabel(v) {
+      if (!v) return 'Bagged';
+      const s = String(v).toLowerCase();
+      if (s.includes('bottle') || s === 'fridge') return 'Bottled';
+      if (s.includes('bag') || s.includes('freez')) return 'Bagged';
+      return v;
+    }
+    function isBaggedMilkTerm(v) {
+      return normalizeMilkLabel(v) === 'Bagged';
+    }
+    function isBankMilkTerm(v) {
+      const n = normalizeMilkLabel(v);
+      return n === 'Bagged' || n === 'Bottled';
+    }
     function describeEvent(ev) {
       switch (ev.type) {
         case 'breastfeed': {
@@ -1149,11 +1368,21 @@ if (c.timers.feed.running && c.timers.feed.activeSide) {
         }
       }
 
-      const lastFeed = getLastFeedEvent();
+const lastFeed = getLastFeedEvent();
       const feedClockEl = document.getElementById('feed-countdown-clock');
       const feedStatusEl = document.getElementById('feed-countdown-status');
       const nurseryFeedEl = document.getElementById('nursery-feed-countdown');
-      if (lastFeed) {
+      const activeFeedStart = c.timers?.feed?.running ? c.timers.feed.feedStartedAt : 0;
+      if (activeFeedStart) {
+        const nextDue = activeFeedStart + c.feedIntervalMin * 60000;
+        const diff = nextDue - now;
+        const txt = fmtHHMMSS(diff);
+        feedClockEl.textContent = txt;
+        if (nurseryFeedEl) nurseryFeedEl.textContent = txt;
+        feedStatusEl.textContent = diff >= 0
+          ? `Feed in progress • started ${fmtAgo(now - activeFeedStart)}`
+          : `Feed in progress • overdue by ${fmtDurationShort(Math.abs(diff)/60000)}`;
+      } else if (lastFeed) {
         const nextDue = new Date(lastFeed.time).getTime() + c.feedIntervalMin * 60000;
         const diff = nextDue - now;
         const txt = fmtHHMMSS(diff);
@@ -1168,9 +1397,8 @@ if (c.timers.feed.running && c.timers.feed.activeSide) {
         if (nurseryFeedEl) nurseryFeedEl.textContent = '--:--:--';
         feedStatusEl.textContent = 'No feeds logged yet';
       }
-const ft = c.timers.feed;
-    const cdMs = ft.running || ft.countdownRemainingMs > 0 ? ft.countdownRemainingMs : (c.feedIntervalMin * 60000);
-    document.getElementById('feed-timer-clock').textContent = fmtHHMMSS(cdMs);
+      const ft = c.timers.feed;
+      document.getElementById('feed-timer-clock').textContent = fmtMMSS(ft.leftMs + ft.rightMs);
       document.getElementById('feed-timer-split').textContent = `L ${fmtMMSS(ft.leftMs)} • R ${fmtMMSS(ft.rightMs)}${ft.running ? ` (${ft.activeSide})` : ''}`;
 
       const pt = c.timers.pump;
@@ -1406,7 +1634,9 @@ const ft = c.timers.feed;
         return endMs >= now - 14 * 86400000;
       });
 
-      document.getElementById('health-list').innerHTML = items.map(s => {
+      const customVax = (c.events || []).filter(e => e.type === 'vaccine').sort((a, b) => new Date(b.time) - new Date(a.time));
+      const customVaxHtml = cat === 'immunizations' && customVax.length ? `<div class="p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 space-y-1.5"><div class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800 dark:text-emerald-200">Custom / Non-Standard Vaccines</div>${customVax.map(v => `<div onclick="openCustomVaccineModal('${v.id}')" class="cursor-pointer p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs"><div class="font-bold">${v.vaccineName || 'Custom Vaccine'} ${v.lot ? `<span class="text-[10px] font-normal text-slate-500">• Lot #${v.lot}</span>` : ''}</div><div class="text-[11px] text-slate-500">${[v.brand, v.site, v.expiration ? `Exp ${v.expiration}` : '', new Date(v.time).toLocaleDateString()].filter(Boolean).join(' • ')}</div></div>`).join('')}</div>` : '';
+      document.getElementById('health-list').innerHTML = customVaxHtml + items.map(s => {
         const startD = new Date(birthMs + s.startMo * 30.4375 * 86400000);
         const endD = new Date(birthMs + s.endMo * 30.4375 * 86400000);
         const done = !!c.scheduleDone[s.id];
@@ -1440,6 +1670,57 @@ const ft = c.timers.feed;
       document.getElementById('modal-overlay').classList.remove('hidden');
     }
     function closeModal() { document.getElementById('modal-overlay').classList.add('hidden'); }
+
+    function openCustomVaccineModal(editId = null) {
+      const c = getChild();
+      const ev = editId ? c.events.find(e => e.id === editId) : null;
+      openModal(ev ? 'Edit Custom Vaccine' : 'Add Custom / Non-Standard Vaccine', `
+        <label class="block text-xs font-bold">Vaccine / Disease Name<input id="cv-name" type="text" value="${ev?.vaccineName || ''}" placeholder="e.g. Rabies, Tick-borne TBE, BCG" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" /></label>
+        <div class="grid grid-cols-2 gap-2">
+          <label class="block text-xs font-bold">Manufacturer / Brand<input id="cv-brand" type="text" value="${ev?.brand || ''}" placeholder="e.g. FSME-IMMUN" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" /></label>
+          <label class="block text-xs font-bold">Lot / Batch #<input id="cv-lot" type="text" value="${ev?.lot || ''}" placeholder="e.g. VNR123" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" /></label>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <label class="block text-xs font-bold">Date Administered<input id="cv-dt" type="datetime-local" value="${toLocalDatetimeInput(ev ? ev.time : Date.now())}" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" /></label>
+          <label class="block text-xs font-bold">Expiration Date<input id="cv-exp" type="date" value="${ev?.expiration || ''}" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" /></label>
+        </div>
+        <label class="block text-xs font-bold">Site / Route<select id="cv-site" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+          ${['Left Thigh','Right Thigh','Left Arm','Right Arm','Oral','Other'].map(s => `<option value="${s}" ${ev?.site===s?'selected':''}>${s}</option>`).join('')}
+        </select></label>
+        <label class="block text-xs font-bold">Notes<input id="cv-notes" type="text" value="${ev?.notes || ''}" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" /></label>
+        <div class="flex gap-2">
+          ${ev ? `<button type="button" id="cv-del" class="px-4 py-2.5 rounded-xl bg-rose-100 text-rose-700 font-bold">Delete</button>` : ''}
+          <button type="button" id="cv-save" class="flex-1 py-2.5 rounded-xl accent-bg font-bold">Save Vaccine</button>
+        </div>
+      `);
+      document.getElementById('cv-save').onclick = () => {
+        const entry = {
+          id: ev ? ev.id : 'vax_' + Date.now(),
+          type: 'vaccine',
+          time: new Date(document.getElementById('cv-dt').value || Date.now()).toISOString(),
+          vaccineName: document.getElementById('cv-name').value.trim() || 'Custom Vaccine',
+          brand: document.getElementById('cv-brand').value.trim(),
+          lot: document.getElementById('cv-lot').value.trim(),
+          expiration: document.getElementById('cv-exp').value,
+          site: document.getElementById('cv-site').value,
+          notes: document.getElementById('cv-notes').value.trim()
+        };
+        if (ev) {
+          const idx = c.events.findIndex(e => e.id === ev.id);
+          if (idx >= 0) c.events[idx] = entry;
+        } else {
+          c.events.push(entry);
+        }
+        saveState(); renderHealth(); closeModal(); toast('Custom vaccine saved');
+      };
+      const del = document.getElementById('cv-del');
+      if (del && ev) {
+        del.onclick = () => {
+          c.events = c.events.filter(e => e.id !== ev.id);
+          saveState(); renderHealth(); closeModal(); toast('Vaccine deleted');
+        };
+      }
+    }
 
     function openScheduleModal(id) {
       const c = getChild();
@@ -1496,24 +1777,33 @@ const ft = c.timers.feed;
           </div>`;
       } else if (type === 'pump') {
         const side = ev?.side ?? prefill.side ?? 'both';
+        const prefVol = Math.min(180, Math.max(0, Number(prefill.volumeMl ?? 60)));
+        const curStorage = normalizeMilkLabel(ev?.storage || 'Bagged');
         fields = `
           <label class="block text-xs font-bold">Side<select id="ev-side" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800"><option value="both" ${side==='both'?'selected':''}>Both</option><option value="left" ${side==='left'?'selected':''}>Left</option><option value="right" ${side==='right'?'selected':''}>Right</option></select></label>
           <div class="grid grid-cols-2 gap-2">
-            <label class="text-xs font-bold">Left (ml)<input id="ev-lvol" type="number" value="${ev?.leftVol ?? 60}" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800" /></label>
-            <label class="text-xs font-bold">Right (ml)<input id="ev-rvol" type="number" value="${ev?.rightVol ?? 60}" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800" /></label>
+            <label class="text-xs font-bold">Left (ml)<input id="ev-lvol" type="number" min="0" max="180" value="${ev?.leftVol ?? prefVol}" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800" /></label>
+            <label class="text-xs font-bold">Right (ml)<input id="ev-rvol" type="number" min="0" max="180" value="${ev?.rightVol ?? prefVol}" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800" /></label>
           </div>
           <label class="block text-xs font-bold">Storage<select id="ev-storage" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800">
-            <option value="Fridge" ${ev?.storage==='Fridge'?'selected':''}>Fridge</option>
-            <option value="Freezer" ${ev?.storage==='Freezer'?'selected':''}>Freezer</option>
-            <option value="Fed immediately" ${ev?.storage==='Fed immediately'?'selected':''}>Fed immediately</option>
-          </select></label>`;
+            <option value="Bagged" ${curStorage==='Bagged'?'selected':''}>Bagged</option>
+            <option value="Bottled" ${curStorage==='Bottled'?'selected':''}>Bottled</option>
+            <option value="Fed immediately" ${curStorage==='Fed immediately'?'selected':''}>Fed immediately</option>
+          </select></label>
+          ${!ev ? `<label class="flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-300"><input id="ev-deduct-bag" type="checkbox" checked /> Add mL to milk bank (max 180 ml); deduct 1 empty bag if Bagged (${c.milkStock?.emptyBags ?? 0} empty)</label>` : ''}`;
       } else if (type === 'bottle') {
-        const content = ev?.content || 'Breastmilk';
+        const rawContent = ev?.content || 'Bagged';
+        const content = rawContent === 'Formula' ? 'Formula' : normalizeMilkLabel(rawContent);
         fields = `
           <div class="grid grid-cols-2 gap-2">
-            <label class="text-xs font-bold">Volume (ml)<input id="ev-vol" type="number" value="${ev?.volumeMl ?? 90}" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800" /></label>
-            <label class="text-xs font-bold">Content<select id="ev-content" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800"><option ${content==='Breastmilk'?'selected':''}>Breastmilk</option><option ${content==='Formula'?'selected':''}>Formula</option></select></label>
-          </div>`;
+            <label class="text-xs font-bold">Volume (ml)<input id="ev-vol" type="number" min="0" value="${ev?.volumeMl ?? 90}" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800" /></label>
+            <label class="text-xs font-bold">Source<select id="ev-content" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800">
+              <option value="Bagged" ${content==='Bagged'?'selected':''}>Bagged</option>
+              <option value="Bottled" ${content==='Bottled'?'selected':''}>Bottled</option>
+              <option value="Formula" ${content==='Formula'?'selected':''}>Formula</option>
+            </select></label>
+          </div>
+          ${!ev ? `<label class="flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-300"><input id="ev-deduct-bank" type="checkbox" ${content!=='Formula'?'checked':''} /> Deduct volume from milk bank (${c.milkStock?.storedMl ?? 0} ml stored)</label>` : ''}`;
       } else if (type === 'diaper') {
         const dt = ev?.diaperType || 'wet';
         fields = `
@@ -1621,7 +1911,7 @@ const ft = c.timers.feed;
         </label>
         <div class="flex gap-2">
           ${ev ? `<button type="button" id="ev-del" class="px-4 py-2.5 rounded-xl bg-rose-100 text-rose-700 font-bold">Delete</button>` : ''}
-          <button type="button" id="ev-save" class="flex-1 py-2.5 rounded-xl accent-bg font-bold">Save</button>
+          <button type="button" id="ev-save" class="flex-1 py-2.5 rounded-xl accent-bg font-bold">Save Event</button>
         </div>
       `);
 
@@ -1661,13 +1951,32 @@ const ft = c.timers.feed;
           obj.rightMin = Number(document.getElementById('ev-rmin').value || 0);
         } else if (type === 'pump') {
           obj.side = document.getElementById('ev-side').value;
-          obj.leftVol = Number(document.getElementById('ev-lvol').value || 0);
-          obj.rightVol = Number(document.getElementById('ev-rvol').value || 0);
-          obj.volumeMl = obj.side === 'both' ? obj.leftVol + obj.rightVol : (obj.side === 'left' ? obj.leftVol : obj.rightVol);
-          obj.storage = document.getElementById('ev-storage').value;
+          obj.leftVol = Math.max(0, Number(document.getElementById('ev-lvol').value || 0));
+          obj.rightVol = Math.max(0, Number(document.getElementById('ev-rvol').value || 0));
+          const rawVol = obj.side === 'both' ? obj.leftVol + obj.rightVol : (obj.side === 'left' ? obj.leftVol : obj.rightVol);
+          obj.storage = normalizeMilkLabel(document.getElementById('ev-storage').value);
+          const maxPerBag = 180;
+          obj.volumeMl = obj.side === 'both' ? Math.min(maxPerBag * 2, rawVol) : Math.min(maxPerBag, rawVol);
+          const deductBag = document.getElementById('ev-deduct-bag');
+          if (!ev && (!deductBag || deductBag.checked) && isBankMilkTerm(obj.storage)) {
+            const ms = c.milkStock;
+            const bagsUsed = isBaggedMilkTerm(obj.storage)
+              ? Math.max(1, Math.ceil(Math.max(1, obj.volumeMl) / maxPerBag))
+              : 0;
+            ms.emptyBags = Math.max(0, Number(ms.emptyBags ?? ms.bags ?? 0) - bagsUsed);
+            ms.storedMl = Math.max(0, Number(ms.storedMl ?? ms.totalMl ?? 0) + obj.volumeMl);
+            syncMilkTotals(ms);
+          }
         } else if (type === 'bottle') {
-          obj.volumeMl = Number(document.getElementById('ev-vol').value || 0);
-          obj.content = document.getElementById('ev-content').value;
+          obj.volumeMl = Math.max(0, Number(document.getElementById('ev-vol').value || 0));
+          const chosen = document.getElementById('ev-content').value;
+          obj.content = chosen === 'Formula' ? 'Formula' : normalizeMilkLabel(chosen);
+          const deductBank = document.getElementById('ev-deduct-bank');
+          if (!ev && obj.content !== 'Formula' && (!deductBank || deductBank.checked) && isBankMilkTerm(obj.content)) {
+            const ms = c.milkStock;
+            ms.storedMl = Math.max(0, Number(ms.storedMl ?? ms.totalMl ?? 0) - obj.volumeMl);
+            syncMilkTotals(ms);
+          }
         } else if (type === 'diaper') {
           obj.diaperType = document.getElementById('ev-dtype').value;
           obj.color = document.getElementById('ev-color').value;
@@ -1712,6 +2021,7 @@ const deductChk = document.getElementById('ev-deduct-stock');
           obj.durationMin = Number(document.getElementById('ev-dur').value || 0);
         }
 
+        const prevMilk = { ...c.milkStock };
         const prevCopy = ev ? { ...ev } : null;
         if (ev) {
           const idx = c.events.findIndex(x => x.id === ev.id);
@@ -1728,6 +2038,7 @@ const deductChk = document.getElementById('ev-deduct-stock');
           } else {
             c.events = c.events.filter(x => x.id !== obj.id);
             if (deductedStock) c.diaperStock.count += 1;
+            c.milkStock = prevMilk;
           }
           saveState(); renderAll();
         });
@@ -1750,6 +2061,7 @@ const deductChk = document.getElementById('ev-deduct-stock');
     function openSettingsModal() {
       const c = getChild();
       openModal('Settings, Kids & Backup', `
+        <div class="text-[10px] text-slate-400 -mt-1">v1.3.3</div>
         <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Active Child</span>
@@ -1822,7 +2134,7 @@ const deductChk = document.getElementById('ev-deduct-stock');
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `baby-os-backup-${new Date().toISOString().slice(0,10)}.json`;
+        a.download = `babyops-backup-${new Date().toISOString().slice(0,10)}.json`;
         a.click();
         URL.revokeObjectURL(url);
         toast('Backup downloaded!');
@@ -1917,9 +2229,9 @@ function switchTab(tab) {
 function startDualTimer(key, side) {
     const c = getChild();
     const t = c.timers[key];
-    if (key === 'feed' && !t.running && (!t.countdownRemainingMs || t.countdownRemainingMs <= 0)) {
-      t.countdownRemainingMs = (c.feedIntervalMin || 180) * 60000;
-    }
+    if (key === 'feed' && !t.running && !t.feedStartedAt) {
+        t.feedStartedAt = Date.now();
+      }
     t.running = true;
       t.activeSide = side;
       t.lastTick = Date.now();
@@ -1942,6 +2254,7 @@ function renderAll() {
     renderGrowth();
     renderHealth();
     renderSuppliesTab();
+    renderOtherSupplies();
     updateTimerDOM(Date.now());
   }
 
@@ -1986,7 +2299,7 @@ function renderAll() {
 const c = getChild();
     const lMin = Math.round(c.timers.feed.leftMs / 60000);
     const rMin = Math.round(c.timers.feed.rightMs / 60000);
-    c.timers.feed = { running: false, activeSide: null, leftMs: 0, rightMs: 0, lastTick: 0, countdownRemainingMs: 0 };
+    c.timers.feed = { running: false, activeSide: null, leftMs: 0, rightMs: 0, lastTick: 0, feedStartedAt: 0 };
     saveState();
 
       openEventModal('breastfeed', null, { leftMin: lMin || 1, rightMin: rMin });
@@ -1997,9 +2310,11 @@ const c = getChild();
     document.getElementById('pump-btn-switch').addEventListener('click', () => switchDualTimer('pump'));
     document.getElementById('pump-btn-log').addEventListener('click', () => {
       const c = getChild();
+      const lMin = Math.round(c.timers.pump.leftMs / 60000);
+      const rMin = Math.round(c.timers.pump.rightMs / 60000);
       c.timers.pump = { running: false, activeSide: null, leftMs: 0, rightMs: 0, lastTick: 0 };
       saveState();
-      openEventModal('pump', null, { side: 'both' });
+      openEventModal('pump', null, { side: 'both', durationMin: lMin || rMin || 0 });
     });
 
     document.getElementById('sleep-btn-toggle').addEventListener('click', () => {
