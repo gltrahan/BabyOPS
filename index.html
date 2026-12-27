@@ -1,0 +1,2042 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Baby OS v1.3.0 - Unified Baby Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            accent: {
+              50: 'var(--accent-50)',
+              100: 'var(--accent-100)',
+              500: 'var(--accent-500)',
+              600: 'var(--accent-600)',
+              700: 'var(--accent-700)',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root, [data-theme="sage"] {
+      --accent-50: #f0f9f4;
+      --accent-100: #dcf2e6;
+      --accent-500: #22c55e;
+      --accent-600: #16a34a;
+      --accent-700: #15803d;
+      --bg-page: #f4f7f5;
+    }
+    [data-theme="lavender"] {
+      --accent-50: #f5f3ff;
+      --accent-100: #ede9fe;
+      --accent-500: #8b5cf6;
+      --accent-600: #7c3aed;
+      --accent-700: #6d28d9;
+      --bg-page: #f7f5fb;
+    }
+    [data-theme="peach"] {
+      --accent-50: #fff7ed;
+      --accent-100: #ffedd5;
+      --accent-500: #f97316;
+      --accent-600: #ea580c;
+      --accent-700: #c2410c;
+      --bg-page: #fbf7f3;
+    }
+    [data-theme="krkit"] {
+      --accent-50: #052e16;
+      --accent-100: #064e3b;
+      --accent-500: #22c55e;
+      --accent-600: #16a34a;
+      --accent-700: #4ade80;
+      --bg-page: #050d08;
+    }
+    html.dark body { background-color: #0b1120; color: #f1f5f9; }
+    html[data-theme="krkit"].dark body,
+    html[data-theme="krkit"] body {
+      background-color: #040b06 !important;
+      color: #d1fae5 !important;
+    }
+    html[data-theme="krkit"] .card-surface {
+      background-color: #0a1810 !important;
+      border-color: #14532d !important;
+    }
+    .accent-bg { background-color: var(--accent-600); color: #fff; }
+    .accent-bg:hover { background-color: var(--accent-700); }
+    .accent-text { color: var(--accent-600); }
+    .accent-soft { background-color: var(--accent-100); color: var(--accent-700); }
+    .tabular { font-variant-numeric: tabular-nums; }
+    body { background-color: var(--bg-page); -webkit-tap-highlight-color: transparent; }
+  </style>
+</head>
+<body class="text-slate-800 dark:text-slate-100 min-h-screen pb-24 transition-colors">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200/80 dark:border-slate-800">
+    <div class="max-w-lg mx-auto px-3 py-2.5 flex items-center justify-between gap-2">
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center gap-1.5">
+          <span id="header-sex-icon" class="text-xl">👶</span>
+          <select id="header-child-select" title="Switch Child" class="font-extrabold text-base tracking-tight bg-transparent focus:outline-none cursor-pointer max-w-[170px] truncate"></select>
+        </div>
+        <p id="header-subtitle" class="text-[11px] text-slate-500 dark:text-slate-400 leading-tight mt-0.5">Set up child in Settings</p>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" id="nursery-open-btn" title="Nursery Mode" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold flex items-center gap-1">
+          <span>🚼</span><span class="hidden sm:inline text-xs">Nursery</span>
+        </button>
+        <button type="button" id="theme-toggle-btn" title="Light / Dark Mode" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-sm">🌗</button>
+        <button type="button" id="settings-open-btn" title="Settings & Backup" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-sm">⚙️</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-lg mx-auto px-3 pt-3 space-y-3">
+
+    <!-- HOME TAB -->
+    <section id="tab-home" class="space-y-3">
+      <!-- Handoff Note Banner (#4) -->
+      <div id="handoff-banner" onclick="openHandoffModal()" class="cursor-pointer rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 p-2.5 flex items-center justify-between gap-2 shadow-sm">
+        <div class="min-w-0 flex items-center gap-2">
+          <span class="text-sm shrink-0">📌</span>
+          <span id="handoff-note-text" class="text-xs font-semibold text-amber-900 dark:text-amber-100 truncate">Tap to add a shift handoff note...</span>
+        </div>
+        <span class="text-[10px] font-bold text-amber-700 dark:text-amber-300 shrink-0">Edit</span>
+      </div>
+
+      <!-- Fever Alarm Banner -->
+      <div id="fever-alarm-banner" class="hidden rounded-2xl bg-rose-100 dark:bg-rose-950/70 border border-rose-300 dark:border-rose-700 p-3 text-rose-800 dark:text-rose-100 text-xs font-extrabold text-center shadow-sm"></div>
+
+      <!-- Next Feed Countdown -->
+      <div id="card-feed-countdown" class="card-surface rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4 shadow-sm text-center">
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Next Feed Countdown</div>
+        <div id="feed-countdown-clock" class="text-4xl font-black tabular mt-1 accent-text">--:--:--</div>
+        <div id="feed-countdown-status" class="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-snug">No feeds logged yet</div>
+      </div>
+
+      <!-- Permanent Status Block -->
+      <div id="card-status-permanent" class="card-surface rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3.5 shadow-sm">
+        <div class="text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">📋 Status</div>
+        <div class="space-y-1.5 text-xs">
+          <div class="flex items-start justify-between gap-2">
+            <span class="text-slate-500 dark:text-slate-400 shrink-0">😴 Last Sleep</span>
+            <span id="sleep-last-status" class="font-bold tabular text-right">--</span>
+          </div>
+          <div class="flex items-start justify-between gap-2">
+            <span class="text-slate-500 dark:text-slate-400 shrink-0">🧷 Last Diaper</span>
+            <span id="diaper-last-ago" class="font-bold tabular text-right">--</span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-slate-500 dark:text-slate-400">🛁 Last Bath</span>
+            <span id="bath-last-ago" class="font-bold tabular text-right shrink-0">--</span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-slate-500 dark:text-slate-400">💊 Next Med</span>
+            <span id="med-next-countdown" class="font-bold tabular text-right shrink-0">--</span>
+          </div>
+          <div class="border-t border-slate-200/70 dark:border-slate-700/70 pt-1.5 mt-1.5 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-500 dark:text-slate-400">⏰ Breast Left (L)</span>
+              <span id="breast-alarm-l" class="font-bold tabular text-right shrink-0">--</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-500 dark:text-slate-400">⏰ Breast Right (R)</span>
+              <span id="breast-alarm-r" class="font-bold tabular text-right shrink-0">--</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+<!-- Diaper & Breast Milk Inventory (2-Column) -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <div id="card-diaper-stock" class="card-surface rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3 shadow-sm flex flex-col justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-slate-600 dark:text-slate-300 flex items-center gap-1 flex-wrap">
+              <span>Diapers</span>
+              <span id="diaper-stock-low-badge" class="hidden px-1.5 py-0.5 rounded bg-rose-100 dark:bg-rose-900/60 text-rose-700 dark:text-rose-200 text-[10px] font-extrabold">LOW</span>
+            </div>
+            <div id="diaper-stock-text" class="text-sm font-black tabular mt-0.5">-- diapers</div>
+            <div class="text-[10px] text-slate-400">Auto-deducts 1 on log</div>
+          </div>
+          <div class="flex items-center gap-1">
+            <button type="button" onclick="adjustDiaperStock(10)" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold">+10</button>
+            <button type="button" onclick="openDiaperStockModal()" class="flex-1 px-2 py-1 rounded-lg accent-bg text-[11px] font-bold">Restock</button>
+          </div>
+        </div>
+        <div id="card-milk-stock" class="card-surface rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3 shadow-sm flex flex-col justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-slate-600 dark:text-slate-300 flex items-center gap-1 flex-wrap">
+              <span>Milk Bags</span>
+              <span id="milk-stock-low-badge" class="hidden px-1.5 py-0.5 rounded bg-rose-100 dark:bg-rose-900/60 text-rose-700 dark:text-rose-200 text-[10px] font-extrabold">LOW</span>
+            </div>
+            <div id="milk-stock-text" class="text-sm font-black tabular mt-0.5">-- bags</div>
+            <div id="milk-stock-vol" class="text-[10px] text-slate-400 tabular">0 ml stored</div>
+          </div>
+          <div class="flex items-center gap-1">
+            <button type="button" onclick="adjustMilkStock(5)" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold">+5</button>
+            <button type="button" onclick="openMilkStockModal()" class="flex-1 px-2 py-1 rounded-lg accent-bg text-[11px] font-bold">Restock</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Timer Grid Header -->
+      <div class="flex items-center justify-between px-0.5">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Live Timers</span>
+        <button type="button" id="toggle-layout-btn" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-200">Edit Layout</button>
+      </div>
+
+      <!-- 2-Column Reorderable Timer Grid -->
+      <div id="timer-tiles-grid" class="grid grid-cols-2 gap-2.5">
+        <!-- Feed Timer -->
+        <div data-tile-id="feed-timer" class="tile-card card-surface rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-bold text-slate-600 dark:text-slate-300">🤱 Feed Timer</span>
+              <div class="tile-move-controls hidden gap-1">
+                <button type="button" onclick="moveTile('feed-timer', -1)" class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-[10px]">↑</button>
+                <button type="button" onclick="moveTile('feed-timer', 1)" class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-[10px]">↓</button>
+              </div>
+            </div>
+            <div id="feed-timer-clock" class="text-2xl font-extrabold tabular mt-1">00:00</div>
+            <div id="feed-timer-split" class="text-[10px] text-slate-500 dark:text-slate-400 tabular mt-0.5">L 00:00 • R 00:00</div>
+          </div>
+          <div class="flex flex-wrap gap-1 mt-2">
+            <button type="button" id="feed-btn-l" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-bold">L</button>
+            <button type="button" id="feed-btn-r" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-bold">R</button>
+            <button type="button" id="feed-btn-switch" class="px-2 py-1 rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 text-[11px] font-bold">Switch</button>
+            <button type="button" id="feed-btn-log" class="px-2 py-1 rounded-lg accent-bg text-[11px] font-bold">Log</button>
+          </div>
+        </div>
+
+        <!-- Pump Timer -->
+        <div data-tile-id="pump-timer" class="tile-card card-surface rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-bold text-slate-600 dark:text-slate-300">🧴 Pump Timer</span>
+              <div class="tile-move-controls hidden gap-1">
+                <button type="button" onclick="moveTile('pump-timer', -1)" class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-[10px]">↑</button>
+                <button type="button" onclick="moveTile('pump-timer', 1)" class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-[10px]">↓</button>
+              </div>
+            </div>
+            <div id="pump-timer-clock" class="text-2xl font-extrabold tabular mt-1">00:00</div>
+            <div id="pump-timer-split" class="text-[10px] text-slate-500 dark:text-slate-400 tabular mt-0.5">L 00:00 • R 00:00</div>
+          </div>
+          <div class="flex flex-wrap gap-1 mt-2">
+            <button type="button" id="pump-btn-l" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-bold">L</button>
+            <button type="button" id="pump-btn-r" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-bold">R</button>
+            <button type="button" id="pump-btn-switch" class="px-2 py-1 rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 text-[11px] font-bold">Switch</button>
+            <button type="button" id="pump-btn-log" class="px-2 py-1 rounded-lg accent-bg text-[11px] font-bold">Log</button>
+          </div>
+        </div>
+
+        <!-- Sleep Timer -->
+        <div data-tile-id="sleep-timer" class="tile-card card-surface rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-bold text-slate-600 dark:text-slate-300">😴 Sleep Timer</span>
+              <div class="tile-move-controls hidden gap-1">
+                <button type="button" onclick="moveTile('sleep-timer', -1)" class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-[10px]">↑</button>
+                <button type="button" onclick="moveTile('sleep-timer', 1)" class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-[10px]">↓</button>
+              </div>
+            </div>
+            <div id="sleep-timer-clock" class="text-2xl font-extrabold tabular mt-1">00:00</div>
+          </div>
+          <div class="flex gap-1.5 mt-2">
+            <button type="button" id="sleep-btn-toggle" class="w-full px-2.5 py-1.5 rounded-lg accent-bg text-xs font-bold">Start Sleep</button>
+          </div>
+        </div>
+
+        <!-- Tummy Time -->
+        <div data-tile-id="tummy-timer" class="tile-card card-surface rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-bold text-slate-600 dark:text-slate-300">🐢 Tummy Time</span>
+              <div class="tile-move-controls hidden gap-1">
+                <button type="button" onclick="moveTile('tummy-timer', -1)" class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-[10px]">↑</button>
+                <button type="button" onclick="moveTile('tummy-timer', 1)" class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-[10px]">↓</button>
+              </div>
+            </div>
+            <div id="tummy-timer-clock" class="text-2xl font-extrabold tabular mt-1">00:00</div>
+          </div>
+          <div class="flex gap-1 mt-2">
+            <button type="button" id="tummy-btn-toggle" class="flex-1 px-2 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-700 text-xs font-bold">Start</button>
+            <button type="button" id="tummy-btn-log" class="px-2.5 py-1.5 rounded-lg accent-bg text-xs font-bold">Log</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 12-Button Quick Log Grid -->
+      <div class="card-surface rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3 shadow-sm">
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Quick Log</div>
+        <div class="grid grid-cols-3 sm:grid-cols-4 gap-2">
+          <button type="button" data-log="breastfeed" class="quick-log-btn p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 text-xs font-bold flex flex-col items-center gap-1 hover:border-emerald-400"><span class="text-lg">🤱</span><span>Breastfeed</span></button>
+          <button type="button" data-log="pump" class="quick-log-btn p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 text-xs font-bold flex flex-col items-center gap-1 hover:border-emerald-400"><span class="text-lg">🧴</span><span>Pump</span></button>
+          <button type="button" data-log="bottle" class="quick-log-btn p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 text-xs font-bold flex flex-col items-center gap-1 hover:border-emerald-400"><span class="text-lg">🍼</span><span>Bottle</span></button>
+          <button type="button" data-log="solids" class="quick-log-btn p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 text-xs font-bold flex flex-col items-center gap-1 hover:border-emerald-400"><span class="text-lg">🥣</span><span>Solids</span></button>
+          <button type="button" data-log="diaper" class="quick-log-btn p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 text-xs font-bold flex flex-col items-center gap-1 hover:border-emerald-400"><span class="text-lg">🧷</span><span>Diaper</span></button>
+          <button type="button" data-log="sleep" class="quick-log-btn p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 text-xs font-bold flex flex-col items-center gap-1 hover:border-emerald-400"><span class="text-lg">😴</span><span>Sleep</span></button>
+          <button type="button" data-log="bath" class="quick-log-btn p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 text-xs font-bold flex flex-col items-center gap-1 hover:border-emerald-400"><span class="text-lg">🛁</span><span>Bath</span></button>
+          <button type="button" data-log="medicine" class="quick-log-btn p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 text-xs font-bold flex flex-col items-center gap-1 hover:border-emerald-400"><span class="text-lg">💊</span><span>Medicine</span></button>
+          <button type="button" data-log="temperature" class="quick-log-btn p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 text-xs font-bold flex flex-col items-center gap-1 hover:border-emerald-400"><span class="text-lg">🌡️</span><span>Temp</span></button>
+          <button type="button" data-log="milestone" class="quick-log-btn p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 text-xs font-bold flex flex-col items-center gap-1 hover:border-emerald-400"><span class="text-lg">📸</span><span>Milestone</span></button>
+          <button type="button" data-log="spitup" class="quick-log-btn p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 text-xs font-bold flex flex-col items-center gap-1 hover:border-emerald-400"><span class="text-lg">🤮</span><span>Spit-up</span></button>
+          <button type="button" data-log="mood" class="quick-log-btn p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 text-xs font-bold flex flex-col items-center gap-1 hover:border-emerald-400"><span class="text-lg">😭</span><span>Mood</span></button>
+        </div>
+      </div>
+
+      <!-- Recent Timeline on Home -->
+      <div class="card-surface rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3.5 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Recent Timeline</span>
+          <button type="button" onclick="switchTab('timeline')" class="text-xs font-bold accent-text">View all →</button>
+        </div>
+        <div id="home-recent-list" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- TIMELINE TAB -->
+    <section id="tab-timeline" class="hidden space-y-3">
+      <div class="card-surface rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3.5 shadow-sm">
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">🔔 Reminders</div>
+        <div id="reminders-list" class="space-y-2 text-xs"></div>
+      </div>
+      <div class="card-surface rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3.5 shadow-sm">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Logged Events</span>
+            <p class="text-[10px] text-slate-400">Non-health events auto-reset every month</p>
+          </div>
+          <button type="button" id="timeline-prune-btn" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold">Reset Prior Month</button>
+        </div>
+        <div id="timeline-events-list" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- GROWTH TAB -->
+    <section id="tab-growth" class="hidden space-y-3">
+      <div class="card-surface rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3.5 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <h2 class="text-sm font-extrabold">Growth Percentiles & Trends</h2>
+            <p id="growth-sex-label" class="text-[11px] text-slate-500 dark:text-slate-400">WHO reference band (3% – 97%) & 50% median</p>
+          </div>
+          <button type="button" id="add-growth-btn" class="px-3 py-1.5 rounded-xl accent-bg text-xs font-bold">+ Add</button>
+        </div>
+        <div class="flex gap-1.5 mb-3">
+          <button type="button" onclick="setGrowthMetric('weight')" id="gbtn-weight" class="px-3 py-1 rounded-full text-xs font-bold accent-bg">Weight</button>
+          <button type="button" onclick="setGrowthMetric('height')" id="gbtn-height" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800">Height</button>
+          <button type="button" onclick="setGrowthMetric('head')" id="gbtn-head" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800">Head</button>
+        </div>
+        <div id="growth-chart-wrap" class="w-full overflow-hidden"></div>
+      </div>
+      <div id="growth-bars-wrap" class="space-y-2.5"></div>
+      <div class="card-surface rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3.5 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Measurement History</span>
+          <span class="text-[11px] text-slate-400">Tap any row to edit / delete</span>
+        </div>
+        <div id="growth-history-list" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- HEALTH TAB -->
+    <section id="tab-health" class="hidden space-y-3">
+      <div class="card-surface rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3.5 shadow-sm space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm font-extrabold">Health & Schedules</h2>
+          <span id="health-sex-badge" class="px-2 py-0.5 rounded-lg accent-soft text-[11px] font-bold"></span>
+        </div>
+
+        <!-- Sex-Specific Health Differences Box -->
+        <div id="health-sex-notes" class="p-2.5 rounded-xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 text-[11px] text-slate-700 dark:text-sky-100 space-y-1"></div>
+
+        <!-- Health Standard Checkboxes -->
+        <div>
+          <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">Active Health Standards</div>
+          <div class="flex flex-wrap gap-2 text-xs font-bold">
+            <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 cursor-pointer">
+              <input type="checkbox" id="std-chk-DE" class="rounded accent-emerald-600" />
+              <span>🇩🇪 DE (STIKO / U)</span>
+            </label>
+            <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 cursor-pointer">
+              <input type="checkbox" id="std-chk-US" class="rounded accent-emerald-600" />
+              <span>🇺🇸 US (CDC / AAP)</span>
+            </label>
+            <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 cursor-pointer">
+              <input type="checkbox" id="std-chk-CH" class="rounded accent-emerald-600" />
+              <span>🇨🇭 CH (BAG / SGP)</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <div class="flex gap-1">
+            <button type="button" onclick="setHealthCat('immunizations')" id="hcat-immunizations" class="px-2.5 py-1 rounded-lg text-xs font-bold accent-bg">Immunizations</button>
+            <button type="button" onclick="setHealthCat('checkups')" id="hcat-checkups" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800">Health checkups</button>
+            <button type="button" onclick="setHealthCat('dental')" id="hcat-dental" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800">Dental</button>
+          </div>
+        </div>
+        <label class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+          <input type="checkbox" id="health-show-past" class="rounded" />
+          <span>Show past windows</span>
+        </label>
+        <div id="health-list" class="space-y-2 pt-1"></div>
+      </div>
+</section>
+
+      <!-- SUPPLIES TAB -->
+      <section id="tab-supplies" class="hidden space-y-3">
+        <div class="card-surface rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3.5 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-extrabold">Diaper Sizes</h2>
+            <button type="button" onclick="openDiaperStockModal()" class="px-2.5 py-1 rounded-lg accent-bg text-xs font-bold">Manage / Restock</button>
+          </div>
+          <div id="supplies-diaper-sizes" class="space-y-2"></div>
+        </div>
+        <div class="card-surface rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3.5 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-extrabold">Breast Milk Bags</h2>
+            <button type="button" onclick="openMilkStockModal()" class="px-2.5 py-1 rounded-lg accent-bg text-xs font-bold">Restock Bags</button>
+          </div>
+          <div id="supplies-milk-summary" class="text-xs space-y-1"></div>
+        </div>
+      </section>
+
+    </main>
+
+
+  <!-- Bottom Navigation -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800">
+    <div class="max-w-lg mx-auto grid grid-cols-5 h-16">
+      <button type="button" data-tab="home" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-xs font-bold accent-text">
+        <span class="text-lg">🏠</span><span>Home</span>
+      </button>
+      <button type="button" data-tab="timeline" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-xs font-bold text-slate-500 dark:text-slate-400">
+        <span class="text-lg">🕒</span><span>Timeline</span>
+      </button>
+      <button type="button" data-tab="growth" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-xs font-bold text-slate-500 dark:text-slate-400">
+        <span class="text-lg">📈</span><span>Growth</span>
+      </button>
+      <button type="button" data-tab="health" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-xs font-bold text-slate-500 dark:text-slate-400">
+        <span class="text-lg">🩺</span><span>Health</span>
+      </button>
+      <button type="button" data-tab="supplies" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-xs font-bold text-slate-500 dark:text-slate-400">
+      <span class="text-lg">📦</span><span>Supplies</span>
+    </button>
+
+    </div>
+  </nav>
+
+  <!-- Nursery Mode Overlay -->
+  <div id="nursery-overlay" class="hidden fixed inset-0 z-50 bg-slate-950 text-white p-5 flex flex-col justify-between">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="text-2xl">🚼</span>
+        <span class="font-extrabold text-lg">Nursery Mode</span>
+      </div>
+      <button type="button" id="nursery-close-btn" class="px-4 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm font-bold">Exit</button>
+    </div>
+    <div class="text-center space-y-2">
+      <div class="text-xs uppercase tracking-widest text-slate-400">Next Feed</div>
+      <div id="nursery-feed-countdown" class="text-6xl font-black tabular text-emerald-400">--:--:--</div>
+      <div id="nursery-sleep-clock" class="text-base text-slate-300 tabular">Sleep: 00:00</div>
+    </div>
+    <div class="grid grid-cols-2 gap-3">
+      <button type="button" onclick="nurseryQuick('feedL')" class="p-6 rounded-2xl bg-slate-900 border border-slate-700 text-lg font-extrabold">🤱 Feed L</button>
+      <button type="button" onclick="nurseryQuick('feedR')" class="p-6 rounded-2xl bg-slate-900 border border-slate-700 text-lg font-extrabold">🤱 Feed R</button>
+      <button type="button" onclick="nurseryQuick('switch')" class="p-6 rounded-2xl bg-amber-900/50 border border-amber-700 text-lg font-extrabold">🔁 Switch</button>
+      <button type="button" onclick="nurseryQuick('pump')" class="p-6 rounded-2xl bg-slate-900 border border-slate-700 text-lg font-extrabold">🧴 Pump</button>
+      <button type="button" onclick="nurseryQuick('sleep')" class="p-6 rounded-2xl bg-slate-900 border border-slate-700 text-lg font-extrabold">😴 Sleep</button>
+      <button type="button" onclick="nurseryQuick('diaper')" class="p-6 rounded-2xl bg-slate-900 border border-slate-700 text-lg font-extrabold">🧷 Diaper</button>
+    </div>
+  </div>
+
+  <!-- Modal Overlay -->
+  <div id="modal-overlay" class="hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-2">
+    <div class="card-surface w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 id="modal-title" class="text-base font-extrabold">Log Event</h3>
+        <button type="button" id="modal-close-btn" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 font-bold">✕</button>
+      </div>
+      <div id="modal-body" class="space-y-3 text-sm"></div>
+    </div>
+  </div>
+
+  <!-- Toast with Undo (#3) -->
+  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold shadow-lg flex items-center gap-2.5">
+    <span id="toast-msg"></span>
+    <button type="button" id="toast-undo-btn" class="hidden px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 font-extrabold text-[11px]">Undo</button>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'baby_os_state_v5';
+    const DEFAULT_TILES = ['feed-timer', 'pump-timer', 'sleep-timer', 'tummy-timer'];
+    const HEALTH_EVENT_TYPES = new Set(['medicine', 'temperature', 'milestone']);
+
+    const SEX_HEALTH_NOTES = {
+      girl: [
+        'Higher developmental dysplasia of the hip (DDH) screening focus at U3 / Swiss 1-month ultrasound.',
+        'Wipe front-to-back during diaper changes to reduce UTI risk.',
+        'Temporary newborn vaginal discharge or mild spotting in week 1 is normal (maternal hormones).'
+      ],
+      boy: [
+        'Check descent of both testes at newborn & well-child exams (U1–U3 / Swiss 1m check).',
+        'Do not forcibly retract the foreskin during bathing or diaper changes.',
+        'Point penis downward in the diaper to prevent leaks upward.'
+      ]
+    };
+
+    const SCHEDULE_DEFS = [
+      // IMMUNIZATIONS
+      { id: 'hepb1', cat: 'immunizations', regions: ['US'], mergeKey: 'hepb1', startMo: 0, endMo: 1, title: 'HepB #1 (Birth)', info: 'First Hepatitis B dose given at birth hospital (US CDC/AAP).' },
+      { id: 'rv1', cat: 'immunizations', regions: ['DE', 'US'], mergeKey: 'rv1', startMo: 1.5, endMo: 2.5, title: 'Rotavirus #1 (DE/US)', info: 'Oral drops protecting against severe rotavirus gastroenteritis.' },
+      { id: 'dtap1', cat: 'immunizations', regions: ['DE', 'US', 'CH'], mergeKey: 'dtap1', startMo: 2, endMo: 3, title: '6-in-1 / DTaP / Hib / IPV / HepB / PCV #1', info: 'First primary dose (DE STIKO, US CDC, CH BAG 2-month visit).' },
+      { id: 'dtap2', cat: 'immunizations', regions: ['DE', 'US', 'CH'], mergeKey: 'dtap2', startMo: 4, endMo: 5, title: '6-in-1 / DTaP / Hib / IPV / PCV #2', info: 'Second primary dose at 4 months (DE/US/CH).' },
+      { id: 'dtap3', cat: 'immunizations', regions: ['US'], mergeKey: 'dtap3', startMo: 6, endMo: 7, title: 'DTaP / Hib / IPV / PCV / HepB #3 (US)', info: 'Third US primary dose; seasonal flu shot eligible at 6 months.' },
+      { id: 'mmr1', cat: 'immunizations', regions: ['DE', 'US', 'CH'], mergeKey: 'mmr1', startMo: 9, endMo: 15, title: 'MMR #1 & Varicella #1 (CH 9m / DE 11m / US 12m)', info: 'Measles, mumps, rubella, and chickenpox first dose.' },
+      { id: 'ch-6in1-3', cat: 'immunizations', regions: ['CH'], startMo: 12, endMo: 12.5, title: '6-in-1 Booster #3 (12 mos) (CH BAG)', info: 'Swiss 3rd primary dose of DTPa-IPV-Hib-HBV + PCV booster.' },
+
+      // CHECKUPS - DE
+      { id: 'u1', cat: 'checkups', regions: ['DE'], startMo: 0, endMo: 0.03, title: 'U1 Birth Checkup (Day 0) (DE)', info: 'Apgar score, birth weight/length/head, vitamin K #1.' },
+      { id: 'u2', cat: 'checkups', regions: ['DE'], startMo: 0.1, endMo: 0.35, title: 'U2 Newborn Checkup (Days 3–10) (DE)', info: 'Vitamin K #2, metabolic & hearing screen, jaundice check.' },
+      { id: 'u3', cat: 'checkups', regions: ['DE'], startMo: 1, endMo: 1.25, title: 'U3 Checkup (4–5 wks) (DE)', info: 'Hip ultrasound (Hüftsonografie), weight/growth, reflexes.' },
+      { id: 'u4', cat: 'checkups', regions: ['DE'], startMo: 3, endMo: 4, title: 'U4 Checkup (3–4 mos) (DE)', info: 'Mobility, head control, visual/auditory tracking, vaccines.' },
+      { id: 'u5', cat: 'checkups', regions: ['DE'], startMo: 6, endMo: 7, title: 'U5 Checkup (6–7 mos) (DE)', info: 'Muscle tone, sitting readiness, solids introduction.' },
+      { id: 'u6', cat: 'checkups', regions: ['DE'], startMo: 10, endMo: 12, title: 'U6 Checkup (10–12 mos) (DE)', info: 'Standing/crawling, pincer grasp, speech/babbling.' },
+
+      // CHECKUPS - US
+      { id: 'us-nb', cat: 'checkups', regions: ['US'], startMo: 0.3, endMo: 0.6, title: 'Well-child visit (2 weeks) (US)', info: 'Weight check, feeding review, jaundice & cord check.' },
+      { id: 'us-2m', cat: 'checkups', regions: ['US'], startMo: 2, endMo: 2.5, title: 'Well-child visit (2 months) (US)', info: 'Growth curves, head control, eye tracking, vaccines.' },
+      { id: 'us-4m', cat: 'checkups', regions: ['US'], startMo: 4, endMo: 4.5, title: 'Well-child visit (4 months) (US)', info: 'Rolling readiness, growth check, sleep routines.' },
+      { id: 'us-6m', cat: 'checkups', regions: ['US'], startMo: 6, endMo: 7, title: 'Well-child visit (6 months) (US)', info: 'Developmental screen, solids/allergens, vaccines.' },
+      { id: 'us-12m', cat: 'checkups', regions: ['US'], startMo: 12, endMo: 13, title: 'Well-child visit (12 months) (US)', info: 'Anemia/lead screen, walking milestones, MMR/Varicella.' },
+
+      // CHECKUPS - CH
+      { id: 'ch-1m', cat: 'checkups', regions: ['CH'], startMo: 0.9, endMo: 1.3, title: '1-Month Checkup (Vorsorge 1M) (CH)', info: 'Hip ultrasound check, Vitamin K #3 (if breastfed), weight & reflexes.' },
+      { id: 'ch-2m', cat: 'checkups', regions: ['CH'], startMo: 1.8, endMo: 2.3, title: '2-Month Checkup (Vorsorge 2M) (CH)', info: 'Growth, head control, first Swiss BAG 6-in-1 + PCV vaccines.' },
+      { id: 'ch-4m', cat: 'checkups', regions: ['CH'], startMo: 3.8, endMo: 4.3, title: '4-Month Checkup (Vorsorge 4M) (CH)', info: 'Motor skills, visual tracking, 4-month vaccines.' },
+      { id: 'ch-6m', cat: 'checkups', regions: ['CH'], startMo: 5.8, endMo: 6.5, title: '6-Month Checkup (Vorsorge 6M) (CH)', info: 'Solids guidance, growth curve, developmental check.' },
+      { id: 'ch-9m', cat: 'checkups', regions: ['CH'], startMo: 8.8, endMo: 9.5, title: '9-Month Checkup (Vorsorge 9M) (CH)', info: 'MMR #1 + Varicella planning, sitting/crawling check.' },
+      { id: 'ch-12m', cat: 'checkups', regions: ['CH'], startMo: 11.8, endMo: 12.6, title: '12-Month Checkup (Vorsorge 12M) (CH)', info: '1-year developmental exam, 6-in-1 booster, dental guidance.' },
+
+      // DENTAL
+      { id: 'dent-us-6m', cat: 'dental', regions: ['US'], startMo: 6, endMo: 8, title: 'First tooth & fluoride check (AAP/US)', info: 'Check first tooth eruption, oral hygiene guidance.' },
+      { id: 'dent-de-fu1', cat: 'dental', regions: ['DE'], startMo: 6, endMo: 12, title: 'FU1 Early dental exam (Zahnarzt/DE)', info: 'First dental screening in Germany, cavity risk check.' },
+      { id: 'dent-ch-12m', cat: 'dental', regions: ['CH'], startMo: 12, endMo: 18, title: 'First Swiss Dental Check (Schulzahnarzt/CH)', info: 'Early tooth brushing coaching & fluoride guidance (SSO).' },
+      { id: 'dent-us-12m', cat: 'dental', regions: ['US'], startMo: 12, endMo: 14, title: 'First dental visit / Dental Home (AAPD/US)', info: 'Inspect erupting teeth, fluoride varnish & bottle weaning.' },
+      { id: 'dent-de-fu2', cat: 'dental', regions: ['DE'], startMo: 12, endMo: 24, title: 'FU2 Dental exam (DE)', info: 'Check primary teeth, gums, jaw alignment.' },
+      { id: 'dent-us-18m', cat: 'dental', regions: ['US'], startMo: 18, endMo: 20, title: 'Routine 6-month dental checkup (US)', info: 'Routine exam, plaque check, fluoride varnish.' },
+      { id: 'dent-de-fu3', cat: 'dental', regions: ['DE'], startMo: 24, endMo: 36, title: 'FU3 Dental exam (DE)', info: 'Full toddler dental checkup & caries prevention.' }
+    ];
+
+    const WHO_DATA = {
+      girl: {
+        weight: { unit: 'kg', label: 'Weight', months: [0,2,4,6,9,12], p3: [2.4,4.0,5.1,5.8,6.6,7.1], p50: [3.2,5.1,6.4,7.3,8.2,8.9], p97: [4.2,6.6,8.2,9.3,10.5,11.5] },
+        height: { unit: 'cm', label: 'Height / Length', months: [0,2,4,6,9,12], p3: [45.6,53.2,58.1,61.5,65.6,69.2], p50: [49.1,57.1,62.1,65.7,70.1,74.0], p97: [52.7,60.9,66.2,70.0,74.7,78.9] },
+        head: { unit: 'cm', label: 'Head circumference', months: [0,2,4,6,9,12], p3: [31.5,35.8,38.2,39.7,41.2,42.2], p50: [33.9,38.3,40.6,42.2,43.8,44.9], p97: [36.2,40.7,43.0,44.6,46.3,47.5] }
+      },
+      boy: {
+        weight: { unit: 'kg', label: 'Weight', months: [0,2,4,6,9,12], p3: [2.5,4.4,5.6,6.4,7.2,7.8], p50: [3.3,5.6,7.0,7.9,8.9,9.6], p97: [4.4,7.1,8.7,9.8,10.9,11.9] },
+        height: { unit: 'cm', label: 'Height / Length', months: [0,2,4,6,9,12], p3: [46.3,54.7,60.0,63.6,67.7,71.3], p50: [49.9,58.4,63.9,67.6,72.0,75.7], p97: [53.4,62.2,67.8,71.6,76.2,80.2] },
+        head: { unit: 'cm', label: 'Head circumference', months: [0,2,4,6,9,12], p3: [32.1,36.8,39.3,40.9,42.4,43.5], p50: [34.5,39.1,41.6,43.3,45.0,46.1], p97: [36.9,41.5,44.0,45.8,47.6,48.6] }
+      }
+    };
+
+    function createBlankChild(id, name = 'Baby 1', sex = 'girl') {
+      return {
+        id: id || 'c_' + Date.now(),
+        name,
+        sex,
+        birthDate: new Date().toISOString().slice(0, 10),
+        feedIntervalMin: 180,
+        lastPrunedMonth: currentMonthKey(),
+      diaperStock: { count: 0, size: 'Newborn', lowAlert: 20 },
+      diaperSizes: { Newborn: 0, 'Size 1': 0, 'Size 2': 0, 'Size 3': 0, 'Size 4': 0 },
+      milkStock: { bags: 0, totalMl: 0, avgBagMl: 150, lowAlert: 10 },
+      scheduleDone: {},
+      scheduleDetails: {},
+      events: [],
+      growth: [],
+      timers: {
+        feed: { running: false, activeSide: null, leftMs: 0, rightMs: 0, lastTick: 0, countdownRemainingMs: 0 },
+          pump: { running: false, activeSide: null, leftMs: 0, rightMs: 0, lastTick: 0 },
+          sleep: { running: false, startMs: 0 },
+          tummy: { running: false, elapsedMs: 0, lastTick: 0 }
+        }
+      };
+    }
+
+    function currentMonthKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function defaultState() {
+      const c = createBlankChild('child_1', 'Baby 1', 'girl');
+      return {
+        version: '1.3.0',
+        activeChildId: c.id,
+        children: [c],
+        handoffNote: '',
+        accent: 'sage',
+        dark: false,
+        tileOrder: [...DEFAULT_TILES],
+        enabledStandards: { DE: true, US: true, CH: false },
+        growthMetric: 'weight',
+        healthCat: 'immunizations'
+      };
+    }
+
+    let state = loadState();
+    let editLayoutMode = false;
+    let _lastServerSig = '';
+    let _undoCallback = null;
+
+    function getChild() {
+      let c = state.children.find(x => x.id === state.activeChildId);
+      if (!c) { c = state.children[0] || createBlankChild('child_1'); if (!state.children.length) state.children.push(c); state.activeChildId = c.id; }
+      if (!c.diaperStock) c.diaperStock = { count: 0, size: 'Newborn', lowAlert: 20 };
+    if (!c.diaperSizes || typeof c.diaperSizes !== 'object') {
+      c.diaperSizes = { Newborn: 0, 'Size 1': 0, 'Size 2': 0, 'Size 3': 0, 'Size 4': 0 };
+    }
+    if (c.diaperStock.size && !(c.diaperStock.size in c.diaperSizes)) {
+      c.diaperSizes[c.diaperStock.size] = c.diaperStock.count || 0;
+    }
+    if (!c.milkStock) c.milkStock = { bags: 0, totalMl: 0, avgBagMl: 150, lowAlert: 10 };
+    if (c.timers?.feed && typeof c.timers.feed.countdownRemainingMs !== 'number') {
+      c.timers.feed.countdownRemainingMs = 0;
+    }
+    return c;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const p = JSON.parse(raw);
+        if (!p.children || !Array.isArray(p.children) || !p.children.length) return defaultState();
+        return { ...defaultState(), ...p };
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      try {
+        const c = getChild();
+        const haPayload = {
+          ...state,
+          babyName: c.name,
+          feedIntervalMin: c.feedIntervalMin,
+          events: c.events,
+          timers: c.timers
+        };
+        fetch('api/state', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(haPayload)
+        }).catch(() => {});
+      } catch (e) {}
+    }
+
+    async function pullStateFromHA() {
+      try {
+        const res = await fetch('api/state', { cache: 'no-store' });
+        if (!res.ok) return;
+        const remote = await res.json();
+        if (!remote || !Array.isArray(remote.children) || !remote.children.length) return;
+        const sig = JSON.stringify({
+          aid: remote.activeChildId,
+          handoff: remote.handoffNote,
+          counts: remote.children.map(x => `${x.id}:${x.events?.length||0}:${x.growth?.length||0}:${x.diaperStock?.count??0}:${x.milkStock?.bags??0}:${JSON.stringify(x.diaperSizes||{})}`)
+        });
+        if (sig === _lastServerSig) return;
+        _lastServerSig = sig;
+        state = { ...defaultState(), ...remote };
+        autoPruneOldMonthEvents();
+        applyTheme();
+        renderAll();
+      } catch (e) {}
+    }
+
+    function autoPruneOldMonthEvents(force = false) {
+      const mk = currentMonthKey();
+      let removed = 0;
+      state.children.forEach(c => {
+        if (!force && c.lastPrunedMonth === mk) return;
+        const before = c.events.length;
+        c.events = c.events.filter(ev => {
+          if (HEALTH_EVENT_TYPES.has(ev.type)) return true;
+          const d = new Date(ev.time);
+          const evKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+          return evKey >= mk;
+        });
+        removed += (before - c.events.length);
+        c.lastPrunedMonth = mk;
+      });
+      if (removed > 0) saveState();
+      return removed;
+    }
+
+    // Toast with optional 5-second Undo (#3)
+    function toast(msg, onUndo = null) {
+      const el = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-msg');
+      const undoBtn = document.getElementById('toast-undo-btn');
+      msgEl.textContent = msg;
+      _undoCallback = onUndo;
+      undoBtn.classList.toggle('hidden', !onUndo);
+      el.classList.remove('hidden');
+      clearTimeout(window._toastT);
+      window._toastT = setTimeout(() => {
+        el.classList.add('hidden');
+        _undoCallback = null;
+      }, onUndo ? 5000 : 2400);
+    }
+
+    document.getElementById('toast-undo-btn').addEventListener('click', () => {
+      if (typeof _undoCallback === 'function') {
+        const fn = _undoCallback;
+        _undoCallback = null;
+        document.getElementById('toast').classList.add('hidden');
+        fn();
+      }
+    });
+
+    function toLocalDatetimeInput(isoOrMs) {
+      const d = isoOrMs ? new Date(isoOrMs) : new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function fmtMMSS(ms) {
+      const s = Math.max(0, Math.floor(ms / 1000));
+      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    }
+
+    function fmtHHMMSS(ms) {
+      const neg = ms < 0;
+      const s = Math.floor(Math.abs(ms) / 1000);
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const sec = s % 60;
+      return `${neg ? '-' : ''}${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+    }
+
+    function fmtDurationShort(totalMinutes) {
+      const absM = Math.max(0, Math.round(Math.abs(totalMinutes)));
+      if (absM < 60) return `${absM}m`;
+      const d = Math.floor(absM / 1440);
+      const h = Math.floor((absM % 1440) / 60);
+      const m = absM % 60;
+      if (d > 0) return h > 0 ? `${d}d ${h}h` : `${d}d`;
+      return m > 0 ? `${h}h ${m}m` : `${h}h`;
+    }
+
+    function fmtAgo(ms) {
+      if (ms < 0) return 'now';
+      return `${fmtDurationShort(Math.floor(ms / 60000))} ago`;
+    }
+
+    function ageInMonths(dateStr) {
+      const c = getChild();
+      const b = new Date(c.birthDate).getTime();
+      const d = dateStr ? new Date(dateStr).getTime() : Date.now();
+      return Math.max(0, (d - b) / (30.4375 * 86400000));
+    }
+
+    function applyTheme() {
+      const theme = ['sage', 'lavender', 'peach', 'krkit'].includes(state.accent) ? state.accent : 'sage';
+      state.accent = theme;
+      document.documentElement.setAttribute('data-theme', theme);
+      if (state.dark || theme === 'krkit') document.documentElement.classList.add('dark');
+      else document.documentElement.classList.remove('dark');
+    }
+
+    // Handoff Note (#4)
+    function renderHandoff() {
+      const txtEl = document.getElementById('handoff-note-text');
+      if (!txtEl) return;
+      txtEl.textContent = state.handoffNote && state.handoffNote.trim()
+        ? state.handoffNote.trim()
+        : 'Tap to add a shift handoff note...';
+    }
+
+    function openHandoffModal() {
+      openModal('📌 Shift Handoff Note', `
+        <p class="text-xs text-slate-500 dark:text-slate-400">Pinned note synced to both parents' phones.</p>
+        <input id="hf-input" type="text" value="${(state.handoffNote || '').replace(/"/g, '&quot;')}" placeholder="e.g. Ate at 02:10, fussy from gas" class="w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+        <div class="flex gap-2">
+          <button type="button" id="hf-clear" class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-700 font-bold text-xs">Clear</button>
+          <button type="button" id="hf-save" class="flex-1 py-2.5 rounded-xl accent-bg font-bold">Save Note</button>
+        </div>
+      `);
+      document.getElementById('hf-clear').onclick = () => {
+        state.handoffNote = '';
+        saveState(); renderHandoff(); closeModal(); toast('Handoff note cleared');
+      };
+      document.getElementById('hf-save').onclick = () => {
+        state.handoffNote = document.getElementById('hf-input').value.trim();
+        saveState(); renderHandoff(); closeModal(); toast('Handoff note saved');
+      };
+    }
+
+// Diaper Stock Tracking (Multi-Size)
+  function renderDiaperStock() {
+    const c = getChild();
+    const ds = c.diaperStock || { count: 0, size: 'Newborn', lowAlert: 20 };
+    const totalDiapers = Object.values(c.diaperSizes || {}).reduce((a, b) => a + Number(b || 0), 0);
+    const count = Object.keys(c.diaperSizes || {}).length ? totalDiapers : (ds.count || 0);
+    const txtEl = document.getElementById('diaper-stock-text');
+    const badgeEl = document.getElementById('diaper-stock-low-badge');
+    if (txtEl) txtEl.textContent = `${count} left${ds.size ? ` • ${ds.size}` : ''}`;
+    if (badgeEl) badgeEl.classList.toggle('hidden', count > (ds.lowAlert || 0));
+  }
+
+  function adjustDiaperStock(delta) {
+    const c = getChild();
+    const size = c.diaperStock.size || 'Newborn';
+    const prevMap = { ...c.diaperSizes };
+    const prevCount = c.diaperStock.count;
+    c.diaperSizes[size] = Math.max(0, Number(c.diaperSizes[size] || 0) + delta);
+    c.diaperStock.count = Object.values(c.diaperSizes).reduce((a, b) => a + Number(b || 0), 0);
+    saveState();
+    renderAll();
+    toast(`Diaper stock (${size}): ${c.diaperStock.count} (${delta >= 0 ? '+' : ''}${delta})`, () => {
+      c.diaperSizes = prevMap;
+      c.diaperStock.count = prevCount;
+      saveState();
+      renderAll();
+    });
+  }
+
+  function openDiaperStockModal() {
+    const c = getChild();
+    const ds = c.diaperStock || { count: 0, size: 'Newborn', lowAlert: 20 };
+    const sizes = ['Newborn', 'Size 1', 'Size 2', 'Size 3', 'Size 4', 'Size 5'];
+    const activeSize = ds.size || 'Newborn';
+    openModal('Diaper Stock & Sizes', `
+      <div class="grid grid-cols-2 gap-2">
+        <label class="block text-xs font-bold">Default / Auto-Deduct Size
+          <select id="ds-size" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+            ${sizes.map(s => `<option value="${s}" ${activeSize===s?'selected':''}>${s}</option>`).join('')}
+          </select>
+        </label>
+        <label class="block text-xs font-bold">Low Alert At
+          <input id="ds-low" type="number" min="0" value="${ds.lowAlert ?? 20}" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+        </label>
+      </div>
+      <div class="grid grid-cols-3 gap-2">
+        ${sizes.map(s => `
+          <label class="block text-xs font-bold">${s}
+            <input id="ds-sz-${s.replace(/\s+/g,'-')}" type="number" min="0" value="${Number(c.diaperSizes[s] ?? (s===activeSize ? ds.count : 0))}" class="mt-1 w-full rounded-xl px-2 py-1.5 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+          </label>
+        `).join('')}
+      </div>
+      <div class="grid grid-cols-3 gap-1.5 pt-1">
+        <button type="button" onclick="const k='ds-sz-'+document.getElementById('ds-size').value.replace(/\\s+/g,'-'); const el=document.getElementById(k); el.value=Number(el.value||0)+28;" class="py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">+28 Pack</button>
+        <button type="button" onclick="const k='ds-sz-'+document.getElementById('ds-size').value.replace(/\\s+/g,'-'); const el=document.getElementById(k); el.value=Number(el.value||0)+50;" class="py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">+50 Pack</button>
+        <button type="button" onclick="const k='ds-sz-'+document.getElementById('ds-size').value.replace(/\\s+/g,'-'); const el=document.getElementById(k); el.value=Number(el.value||0)+100;" class="py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">+100 Box</button>
+      </div>
+      <button type="button" id="ds-save" class="w-full py-2.5 rounded-xl accent-bg font-bold">Save Stock</button>
+    `);
+    document.getElementById('ds-save').onclick = () => {
+      const active = document.getElementById('ds-size').value;
+      const nextSizes = {};
+      sizes.forEach(s => {
+        const val = Number(document.getElementById('ds-sz-' + s.replace(/\s+/g,'-')).value || 0);
+        if (val > 0 || s === active || s in c.diaperSizes) nextSizes[s] = Math.max(0, val);
+      });
+      const total = Object.values(nextSizes).reduce((a, b) => a + b, 0);
+      c.diaperSizes = nextSizes;
+      c.diaperStock = {
+        count: total,
+        size: active,
+        lowAlert: Math.max(0, Number(document.getElementById('ds-low').value || 0))
+      };
+      saveState(); renderAll(); closeModal(); toast('Diaper stock updated');
+    };
+  }
+
+  // Breast Milk Bag Inventory
+  function renderMilkStock() {
+    const c = getChild();
+    const ms = c.milkStock || { bags: 0, totalMl: 0, avgBagMl: 150, lowAlert: 10 };
+    const txtEl = document.getElementById('milk-stock-text');
+    const volEl = document.getElementById('milk-stock-vol');
+    const badgeEl = document.getElementById('milk-stock-low-badge');
+    if (txtEl) txtEl.textContent = `${ms.bags || 0} bags`;
+    if (volEl) volEl.textContent = `${ms.totalMl || 0} ml stored`;
+    if (badgeEl) badgeEl.classList.toggle('hidden', (ms.bags || 0) > (ms.lowAlert || 0));
+  }
+
+  function adjustMilkStock(deltaBags) {
+    const c = getChild();
+    const ms = c.milkStock;
+    const prev = { ...ms };
+    const avg = ms.avgBagMl || 150;
+    ms.bags = Math.max(0, (ms.bags || 0) + deltaBags);
+    ms.totalMl = Math.max(0, (ms.totalMl || 0) + deltaBags * avg);
+    saveState();
+    renderAll();
+    toast(`Milk bags: ${ms.bags} (${deltaBags >= 0 ? '+' : ''}${deltaBags})`, () => {
+      c.milkStock = prev;
+      saveState();
+      renderAll();
+    });
+  }
+
+  function openMilkStockModal() {
+    const c = getChild();
+    const ms = c.milkStock || { bags: 0, totalMl: 0, avgBagMl: 150, lowAlert: 10 };
+    openModal('Breast Milk Bags', `
+      <div class="grid grid-cols-2 gap-2">
+        <label class="block text-xs font-bold">Bags in Stock
+          <input id="ms-bags" type="number" min="0" value="${ms.bags || 0}" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+        </label>
+        <label class="block text-xs font-bold">Total Volume (ml)
+          <input id="ms-ml" type="number" min="0" value="${ms.totalMl || 0}" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+        </label>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <label class="block text-xs font-bold">Avg ml / Bag
+          <input id="ms-avg" type="number" min="10" value="${ms.avgBagMl || 150}" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+        </label>
+        <label class="block text-xs font-bold">Low Alert (bags)
+          <input id="ms-low" type="number" min="0" value="${ms.lowAlert ?? 10}" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+        </label>
+      </div>
+      <button type="button" id="ms-save" class="w-full py-2.5 rounded-xl accent-bg font-bold">Save Milk Stock</button>
+    `);
+    document.getElementById('ms-save').onclick = () => {
+      c.milkStock = {
+        bags: Math.max(0, Number(document.getElementById('ms-bags').value || 0)),
+        totalMl: Math.max(0, Number(document.getElementById('ms-ml').value || 0)),
+        avgBagMl: Math.max(10, Number(document.getElementById('ms-avg').value || 150)),
+        lowAlert: Math.max(0, Number(document.getElementById('ms-low').value || 0))
+      };
+      saveState(); renderAll(); closeModal(); toast('Milk bag inventory updated');
+    };
+  }
+
+  function renderSuppliesTab() {
+    const c = getChild();
+    const sizes = ['Newborn', 'Size 1', 'Size 2', 'Size 3', 'Size 4', 'Size 5'];
+    const activeSize = c.diaperStock?.size || 'Newborn';
+    const lowAlert = c.diaperStock?.lowAlert ?? 20;
+    const szWrap = document.getElementById('supplies-diaper-sizes');
+    if (szWrap) {
+      szWrap.innerHTML = sizes.map(s => {
+        const qty = Number(c.diaperSizes?.[s] ?? (s === activeSize ? (c.diaperStock?.count || 0) : 0));
+        const isLow = qty <= lowAlert;
+        return `
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold">${s} ${s === activeSize ? '<span class="ml-1 px-1.5 py-0.5 rounded accent-soft text-[10px]">Default</span>' : ''} ${isLow ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px]">LOW</span>' : ''}</div>
+              <div class="text-sm font-black tabular">${qty} diapers</div>
+            </div>
+            <div class="flex gap-1">
+              <button type="button" onclick="cAdjustSize('${s}', -1)" class="px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-xs font-bold">-1</button>
+              <button type="button" onclick="cAdjustSize('${s}', 10)" class="px-2 py-1 rounded-lg accent-bg text-xs font-bold">+10</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+    const msWrap = document.getElementById('supplies-milk-summary');
+    if (msWrap) {
+      const ms = c.milkStock || { bags: 0, totalMl: 0, avgBagMl: 150, lowAlert: 10 };
+      msWrap.innerHTML = `
+        <div class="flex justify-between"><span class="text-slate-500">Bags in stock</span><span class="font-bold tabular">${ms.bags || 0}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Total volume</span><span class="font-bold tabular">${ms.totalMl || 0} ml</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Low alert threshold</span><span class="font-bold tabular">${ms.lowAlert ?? 10} bags</span></div>`;
+    }
+  }
+
+  function cAdjustSize(size, delta) {
+    const c = getChild();
+    const prevMap = { ...c.diaperSizes };
+    const prevCount = c.diaperStock.count;
+    c.diaperSizes[size] = Math.max(0, Number(c.diaperSizes[size] || 0) + delta);
+    c.diaperStock.count = Object.values(c.diaperSizes).reduce((a, b) => a + Number(b || 0), 0);
+    saveState();
+    renderAll();
+    toast(`${size}: ${c.diaperSizes[size]}`, () => {
+      c.diaperSizes = prevMap;
+      c.diaperStock.count = prevCount;
+      saveState();
+      renderAll();
+    });
+  }
+
+
+    // Pediatrician-ready CSV Export (#2)
+    function exportPediatricCSV() {
+      const c = getChild();
+      const rows = [['Category', 'Date/Time', 'Item', 'Value/Status', 'Lot/Location', 'Clinic/Doctor', 'Notes']];
+      const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+
+      // Growth
+      [...c.growth].sort((a, b) => a.date.localeCompare(b.date)).forEach(g => {
+        rows.push(['Growth', g.date, 'Measurement', `${g.weight} kg | ${g.height} cm | Head ${g.head} cm`, '', '', '']);
+      });
+
+      // Health schedules (vaccines, checkups, dental)
+      SCHEDULE_DEFS.forEach(s => {
+        const done = !!c.scheduleDone[s.id];
+        const d = c.scheduleDetails[s.id] || {};
+        if (!done && !d.dateTime && !d.clinic && !d.doctor && !d.notes) return;
+        rows.push([
+          `Schedule (${s.cat})`,
+          d.dateTime ? d.dateTime.slice(0, 16).replace('T', ' ') : '',
+          s.title,
+          done ? 'Completed' : 'Planned',
+          d.lot || '',
+          [d.clinic, d.doctor].filter(Boolean).join(' / '),
+          d.notes || ''
+        ]);
+      });
+
+      // Temperature & Medicine events
+      c.events.filter(e => e.type === 'temperature' || e.type === 'medicine')
+        .sort((a, b) => new Date(a.time) - new Date(b.time))
+        .forEach(e => {
+          rows.push([
+            e.type === 'temperature' ? 'Temperature' : 'Medicine',
+            e.time.slice(0, 16).replace('T', ' '),
+            e.type === 'temperature' ? 'Temp' : (e.medName || ''),
+            e.type === 'temperature' ? `${e.tempC} C` : `${e.dose || ''} ${e.doseUnit || ''}`.trim(),
+            e.type === 'temperature' ? (e.tempLoc || '') : '',
+            '',
+            e.notes || ''
+          ]);
+        });
+
+      const csv = rows.map(r => r.map(esc).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `baby-os-pediatric-${c.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast('Pediatric CSV downloaded!');
+    }
+
+    function describeEvent(ev) {
+      switch (ev.type) {
+        case 'breastfeed': {
+          const s = ev.side === 'both' ? `L ${ev.leftMin||0}m / R ${ev.rightMin||0}m` : `${(ev.side||'L').toUpperCase()} ${ev.durationMin || ev.leftMin || ev.rightMin || 0}m`;
+          return `Breastfeed (${s})`;
+        }
+        case 'pump': {
+          const vol = ev.side === 'both' ? `${Number(ev.leftVol||0)+Number(ev.rightVol||0)} ml (L${ev.leftVol||0}/R${ev.rightVol||0})` : `${ev.volumeMl||0} ml`;
+          return `Pump ${vol} • ${ev.storage || 'Fridge'}`;
+        }
+        case 'bottle': return `Bottle ${ev.volumeMl || 0} ml (${ev.content || 'Breastmilk'})`;
+        case 'solids': return `Solids: ${ev.food || 'Purée'}${ev.amount ? ` (${ev.amount})` : ''}${ev.reaction ? ` • ${ev.reaction}` : ''}`;
+        case 'diaper': return `Diaper (${ev.diaperType || 'wet'}${ev.color ? `, ${ev.color}` : ''}${ev.cream ? ', cream' : ''}${ev.blowout ? ', blowout' : ''})`;
+        case 'sleep': return `${ev.sleepType || 'Sleep'}, ${fmtDurationShort(ev.durationMin || 0)}, ${ev.location || 'Crib'}${ev.quality ? `, ${ev.quality}` : ''}`;
+        case 'bath': return `Bath (${ev.bathType || 'Full bath'})${ev.soap ? ' + soap' : ''}`;
+        case 'medicine': return `Med: ${ev.medName || 'Med'} ${ev.dose || ''}${ev.doseUnit ? ` ${ev.doseUnit}` : ''}${ev.recurringHours ? ` (q${ev.recurringHours}h)` : ''}`;
+        case 'temperature': return `Temp ${ev.tempC || '--'}°C (${ev.tempLoc || 'Armpit'})${Number(ev.tempC) >= 38.0 ? ' ⚠️ FEVER' : ''}`;
+        case 'milestone': return `Milestone: ${ev.notes || ''}`;
+        case 'tummy': return `Tummy Time ${fmtDurationShort(ev.durationMin || 0)}`;
+        case 'spitup': return `Spit-up (${ev.spitSize || 'Small'})`;
+        case 'mood': return `Mood: ${ev.mood || 'Fussy'}`;
+        default: return ev.type;
+      }
+    }
+
+    function eventIcon(type) {
+      return { breastfeed:'🤱', pump:'🧴', bottle:'🍼', solids:'🥣', diaper:'🧷', sleep:'😴', bath:'🛁', medicine:'💊', temperature:'🌡️', milestone:'📸', tummy:'🐢', spitup:'🤮', mood:'😭' }[type] || '📝';
+    }
+
+    function eventCardHTML(ev) {
+      const t = new Date(ev.time).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+      const healthTag = HEALTH_EVENT_TYPES.has(ev.type) ? `<span class="px-1.5 py-0.5 rounded bg-sky-100 dark:bg-sky-900/50 text-sky-700 dark:text-sky-200 text-[9px] font-bold ml-1">KEPT</span>` : '';
+      return `
+        <div onclick="openEventModal('${ev.type}', '${ev.id}')" class="cursor-pointer p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex items-start gap-2.5 hover:border-emerald-400">
+          <span class="text-lg shrink-0">${eventIcon(ev.type)}</span>
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-bold text-slate-900 dark:text-white leading-snug">${describeEvent(ev)}${healthTag}</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 tabular">${t}${ev.notes && ev.type !== 'milestone' ? ` • ${ev.notes}` : ''}</div>
+            ${ev.photo ? `<img src="${ev.photo}" alt="Milestone photo" class="mt-1.5 rounded-lg max-h-32 w-auto object-cover border border-slate-200 dark:border-slate-700" />` : ''}
+          </div>
+        </div>`;
+    }
+
+    function renderHeader() {
+      const c = getChild();
+      document.getElementById('header-sex-icon').textContent = c.sex === 'boy' ? '👦' : '👧';
+      const sel = document.getElementById('header-child-select');
+      sel.innerHTML = state.children.map(ch => `<option value="${ch.id}" ${ch.id === c.id ? 'selected' : ''}>${ch.name}</option>`).join('');
+      const days = Math.max(0, Math.floor((Date.now() - new Date(c.birthDate).getTime()) / 86400000));
+      const wk = Math.floor(days / 7);
+      const mo = (days / 30.4375).toFixed(1);
+      document.getElementById('header-subtitle').textContent = `${c.sex === 'boy' ? 'Boy' : 'Girl'} • ${days}d • ${wk}w • ${mo} mos • Born ${c.birthDate}`;
+    }
+
+    function applyTileOrder() {
+      const grid = document.getElementById('timer-tiles-grid');
+      if (!grid) return;
+      state.tileOrder.forEach(id => {
+        const el = grid.querySelector(`[data-tile-id="${id}"]`);
+        if (el) grid.appendChild(el);
+      });
+      document.querySelectorAll('.tile-move-controls').forEach(c => {
+        c.classList.toggle('hidden', !editLayoutMode);
+        c.classList.toggle('flex', editLayoutMode);
+      });
+    }
+
+    function moveTile(id, dir) {
+      const i = state.tileOrder.indexOf(id);
+      const ni = i + dir;
+      if (i < 0 || ni < 0 || ni >= state.tileOrder.length) return;
+      [state.tileOrder[i], state.tileOrder[ni]] = [state.tileOrder[ni], state.tileOrder[i]];
+      saveState();
+      applyTileOrder();
+    }
+
+    function getLastFeedEvent() {
+      const c = getChild();
+      return c.events
+        .filter(e => e.type === 'breastfeed' || e.type === 'bottle' || (e.type === 'pump' && e.storage === 'Fed immediately'))
+        .sort((a, b) => new Date(b.time) - new Date(a.time))[0];
+    }
+
+    function tickTimers() {
+      const now = Date.now();
+      const c = getChild();
+if (c.timers.feed.running && c.timers.feed.activeSide) {
+      const dt = Math.max(0, now - (c.timers.feed.lastTick || now));
+      c.timers.feed.lastTick = now;
+      if (c.timers.feed.activeSide === 'L') c.timers.feed.leftMs += dt;
+      else c.timers.feed.rightMs += dt;
+      c.timers.feed.countdownRemainingMs = Math.max(0, (c.timers.feed.countdownRemainingMs || (c.feedIntervalMin * 60000)) - dt);
+      if (c.timers.feed.countdownRemainingMs === 0) c.timers.feed.running = false;
+    }
+      if (c.timers.pump.running && c.timers.pump.activeSide) {
+        const dt = Math.max(0, now - (c.timers.pump.lastTick || now));
+        c.timers.pump.lastTick = now;
+        if (c.timers.pump.activeSide === 'L') c.timers.pump.leftMs += dt;
+        else c.timers.pump.rightMs += dt;
+      }
+      if (c.timers.tummy.running) {
+        const dt = Math.max(0, now - (c.timers.tummy.lastTick || now));
+        c.timers.tummy.lastTick = now;
+        c.timers.tummy.elapsedMs += dt;
+      }
+      updateTimerDOM(now);
+    }
+
+    function updateTimerDOM(now) {
+      const c = getChild();
+      const feverEl = document.getElementById('fever-alarm-banner');
+      if (feverEl) {
+        const latestTemp = c.events.filter(e => e.type === 'temperature').sort((a, b) => new Date(b.time) - new Date(a.time))[0];
+        if (latestTemp && Number(latestTemp.tempC) >= 38.0) {
+          feverEl.textContent = `🚨 Fever Alarm: ${latestTemp.tempC}°C (${latestTemp.tempLoc || 'Armpit'}) • ${fmtAgo(now - new Date(latestTemp.time).getTime())}`;
+          feverEl.classList.remove('hidden');
+        } else {
+          feverEl.classList.add('hidden');
+        }
+      }
+
+      const lastFeed = getLastFeedEvent();
+      const feedClockEl = document.getElementById('feed-countdown-clock');
+      const feedStatusEl = document.getElementById('feed-countdown-status');
+      const nurseryFeedEl = document.getElementById('nursery-feed-countdown');
+      if (lastFeed) {
+        const nextDue = new Date(lastFeed.time).getTime() + c.feedIntervalMin * 60000;
+        const diff = nextDue - now;
+        const txt = fmtHHMMSS(diff);
+        feedClockEl.textContent = txt;
+        if (nurseryFeedEl) nurseryFeedEl.textContent = txt;
+        const shortDetail = describeEvent(lastFeed);
+        feedStatusEl.textContent = diff >= 0
+          ? `Last feed ${fmtAgo(now - new Date(lastFeed.time).getTime())} • ${shortDetail}`
+          : `Overdue by ${fmtDurationShort(Math.abs(diff)/60000)}! Last feed ${fmtAgo(now - new Date(lastFeed.time).getTime())}`;
+      } else {
+        feedClockEl.textContent = '--:--:--';
+        if (nurseryFeedEl) nurseryFeedEl.textContent = '--:--:--';
+        feedStatusEl.textContent = 'No feeds logged yet';
+      }
+const ft = c.timers.feed;
+    const cdMs = ft.running || ft.countdownRemainingMs > 0 ? ft.countdownRemainingMs : (c.feedIntervalMin * 60000);
+    document.getElementById('feed-timer-clock').textContent = fmtHHMMSS(cdMs);
+      document.getElementById('feed-timer-split').textContent = `L ${fmtMMSS(ft.leftMs)} • R ${fmtMMSS(ft.rightMs)}${ft.running ? ` (${ft.activeSide})` : ''}`;
+
+      const pt = c.timers.pump;
+      document.getElementById('pump-timer-clock').textContent = fmtMMSS(pt.leftMs + pt.rightMs);
+      document.getElementById('pump-timer-split').textContent = `L ${fmtMMSS(pt.leftMs)} • R ${fmtMMSS(pt.rightMs)}${pt.running ? ` (${pt.activeSide})` : ''}`;
+
+      const sleepMs = c.timers.sleep.running ? now - c.timers.sleep.startMs : 0;
+      document.getElementById('sleep-timer-clock').textContent = fmtMMSS(sleepMs);
+      document.getElementById('sleep-btn-toggle').textContent = c.timers.sleep.running ? 'Stop & Log' : 'Start Sleep';
+      const nSleep = document.getElementById('nursery-sleep-clock');
+      if (nSleep) nSleep.textContent = `Sleep: ${fmtMMSS(sleepMs)}`;
+
+      document.getElementById('tummy-timer-clock').textContent = fmtMMSS(c.timers.tummy.elapsedMs);
+      document.getElementById('tummy-btn-toggle').textContent = c.timers.tummy.running ? 'Pause' : 'Start';
+
+      const lastSleep = c.events.filter(e => e.type === 'sleep').sort((a, b) => new Date(b.time) - new Date(a.time))[0];
+      document.getElementById('sleep-last-status').textContent = lastSleep
+        ? `${fmtAgo(now - new Date(lastSleep.time).getTime())} • ${describeEvent(lastSleep)}` : '--';
+
+      const lastDiaper = c.events.filter(e => e.type === 'diaper').sort((a, b) => new Date(b.time) - new Date(a.time))[0];
+      document.getElementById('diaper-last-ago').textContent = lastDiaper
+        ? `${fmtAgo(now - new Date(lastDiaper.time).getTime())} • ${describeEvent(lastDiaper)}` : '--';
+
+      const lastBath = c.events.filter(e => e.type === 'bath').sort((a, b) => new Date(b.time) - new Date(a.time))[0];
+      document.getElementById('bath-last-ago').textContent = lastBath ? fmtAgo(now - new Date(lastBath.time).getTime()) : '--';
+
+      const nextMed = getNextMedicineReminder(now);
+      document.getElementById('med-next-countdown').textContent = nextMed ? `${nextMed.name} (${nextMed.label})` : '--';
+
+      const bfEvents = c.events.filter(e => e.type === 'breastfeed').sort((a, b) => new Date(b.time) - new Date(a.time));
+      const lastL = bfEvents.find(e => e.side === 'left' || e.side === 'both');
+      const lastR = bfEvents.find(e => e.side === 'right' || e.side === 'both');
+      document.getElementById('breast-alarm-l').textContent = lastL ? fmtAgo(now - new Date(lastL.time).getTime()) : '--';
+      document.getElementById('breast-alarm-r').textContent = lastR ? fmtAgo(now - new Date(lastR.time).getTime()) : '--';
+    }
+
+    function getNextMedicineReminder(now) {
+      const c = getChild();
+      const meds = c.events.filter(e => e.type === 'medicine' && Number(e.recurringHours) > 0);
+      const latestByName = {};
+      meds.forEach(m => {
+        const k = (m.medName || '').trim().toLowerCase();
+        if (!k) return;
+        if (!latestByName[k] || new Date(m.time) > new Date(latestByName[k].time)) latestByName[k] = m;
+      });
+      const list = Object.values(latestByName).map(m => {
+        const due = new Date(m.time).getTime() + Number(m.recurringHours) * 3600000;
+        const diff = due - now;
+        return { name: m.medName, due, diff, label: diff <= 0 ? 'Due now!' : `in ${fmtDurationShort(Math.ceil(diff / 60000))}` };
+      }).sort((a, b) => a.due - b.due);
+      return list[0] || null;
+    }
+
+    function renderTimeline() {
+      const c = getChild();
+      const sorted = [...c.events].sort((a, b) => new Date(b.time) - new Date(a.time));
+      document.getElementById('home-recent-list').innerHTML = sorted.slice(0, 4).map(eventCardHTML).join('') || '<p class="text-xs text-slate-500">No events logged yet.</p>';
+      document.getElementById('timeline-events-list').innerHTML = sorted.map(eventCardHTML).join('') || '<p class="text-xs text-slate-500">No events logged yet.</p>';
+
+      const now = Date.now();
+      const rems = [];
+      const lf = getLastFeedEvent();
+      if (lf) {
+        const due = new Date(lf.time).getTime() + c.feedIntervalMin * 60000;
+        const diffMin = Math.ceil((due - now) / 60000);
+        rems.push(`<div class="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-slate-800 dark:text-emerald-100 font-bold">🍼 Next feed: ${due <= now ? 'Due now!' : `in ${fmtDurationShort(diffMin)}`}</div>`);
+      }
+      const nm = getNextMedicineReminder(now);
+      if (nm) {
+        rems.push(`<div class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-slate-800 dark:text-amber-100 font-bold">💊 ${nm.name}: ${nm.label}</div>`);
+      }
+      const latestTemp = c.events.filter(e => e.type === 'temperature').sort((a, b) => new Date(b.time) - new Date(a.time))[0];
+      if (latestTemp && Number(latestTemp.tempC) >= 38.0) {
+        rems.unshift(`<div class="p-2.5 rounded-xl bg-rose-100 dark:bg-rose-950/60 border border-rose-300 dark:border-rose-800 text-rose-800 dark:text-rose-100 font-bold">🚨 Fever Alarm: ${latestTemp.tempC}°C (${latestTemp.tempLoc || 'Armpit'}) • ${fmtAgo(now - new Date(latestTemp.time).getTime())}</div>`);
+      }
+      document.getElementById('reminders-list').innerHTML = rems.join('') || '<p class="text-xs text-slate-500">All caught up!</p>';
+    }
+
+    function interpolate(xs, ys, x) {
+      if (x <= xs[0]) return ys[0];
+      if (x >= xs[xs.length - 1]) return ys[ys.length - 1];
+      for (let i = 0; i < xs.length - 1; i++) {
+        if (x >= xs[i] && x <= xs[i + 1]) {
+          const t = (x - xs[i]) / (xs[i + 1] - xs[i]);
+          return ys[i] + t * (ys[i + 1] - ys[i]);
+        }
+      }
+      return ys[ys.length - 1];
+    }
+
+    function estimatePercentile(metric, ageMo, val) {
+      const c = getChild();
+      const ref = WHO_DATA[c.sex === 'boy' ? 'boy' : 'girl'][metric];
+      const p3 = interpolate(ref.months, ref.p3, ageMo);
+      const p50 = interpolate(ref.months, ref.p50, ageMo);
+      const p97 = interpolate(ref.months, ref.p97, ageMo);
+      if (val <= p3) return Math.max(1, 3 * (val / p3));
+      if (val <= p50) return 3 + 47 * ((val - p3) / (p50 - p3));
+      if (val <= p97) return 50 + 47 * ((val - p50) / (p97 - p50));
+      return Math.min(99, 97 + 2 * ((val - p97) / (p97 - p50)));
+    }
+
+    function setGrowthMetric(m) {
+      state.growthMetric = m;
+      saveState();
+      renderGrowth();
+    }
+
+    function renderGrowth() {
+      const c = getChild();
+      const sexKey = c.sex === 'boy' ? 'boy' : 'girl';
+      document.getElementById('growth-sex-label').textContent = `WHO ${sexKey === 'boy' ? 'Boys' : 'Girls'} reference band (3% – 97%) & 50% median`;
+      const m = state.growthMetric || 'weight';
+      ['weight', 'height', 'head'].forEach(k => {
+        const b = document.getElementById(`gbtn-${k}`);
+        b.className = `px-3 py-1 rounded-full text-xs font-bold ${k === m ? 'accent-bg' : 'bg-slate-100 dark:bg-slate-800'}`;
+      });
+      const ref = WHO_DATA[sexKey][m];
+      const w = 340, h = 175, padL = 34, padR = 14, padT = 14, padB = 24;
+      const minY = Math.min(...ref.p3) * 0.92;
+      const maxY = Math.max(...ref.p97) * 1.05;
+      const xOf = mo => padL + (mo / 12) * (w - padL - padR);
+      const yOf = val => padT + (1 - (val - minY) / (maxY - minY)) * (h - padT - padB);
+      const poly = (arr) => ref.months.map((mo, i) => `${xOf(mo).toFixed(1)},${yOf(arr[i]).toFixed(1)}`).join(' ');
+      const band = `${poly(ref.p97)} ${ref.months.slice().reverse().map((mo, i) => `${xOf(mo).toFixed(1)},${yOf(ref.p3.slice().reverse()[i]).toFixed(1)}`).join(' ')}`;
+      const pts = [...c.growth].sort((a, b) => a.date.localeCompare(b.date)).map(g => {
+        const mo = Math.min(12, ageInMonths(g.date));
+        return `<circle cx="${xOf(mo).toFixed(1)}" cy="${yOf(g[m]).toFixed(1)}" r="4" fill="#22c55e" stroke="#fff" stroke-width="1.5" />`;
+      }).join('');
+
+      document.getElementById('growth-chart-wrap').innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" class="w-full h-auto">
+          <polygon points="${band}" fill="rgba(34,197,94,0.16)" />
+          <polyline points="${poly(ref.p50)}" fill="none" stroke="#16a34a" stroke-width="1.8" stroke-dasharray="4,3" />
+          <polyline points="${poly(ref.p97)}" fill="none" stroke="#16a34a" stroke-opacity="0.4" stroke-width="1" />
+          <polyline points="${poly(ref.p3)}" fill="none" stroke="#16a34a" stroke-opacity="0.4" stroke-width="1" />
+          ${pts}
+          <text x="${padL}" y="${h-6}" font-size="9" fill="#64748b">0m</text>
+          <text x="${xOf(6)-6}" y="${h-6}" font-size="9" fill="#64748b">6m</text>
+          <text x="${xOf(12)-12}" y="${h-6}" font-size="9" fill="#64748b">12m</text>
+          <text x="4" y="${yOf(maxY)+10}" font-size="9" fill="#64748b">${Math.round(maxY)}</text>
+          <text x="4" y="${yOf(minY)}" font-size="9" fill="#64748b">${Math.round(minY)}</text>
+        </svg>`;
+
+      const sortedDesc = [...c.growth].sort((a, b) => b.date.localeCompare(a.date));
+      const histEl = document.getElementById('growth-history-list');
+      if (histEl) {
+        histEl.innerHTML = sortedDesc.map(g => `
+          <div onclick="openGrowthModal('${g.id}')" class="cursor-pointer p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2 hover:border-emerald-400">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-slate-900 dark:text-white tabular">${g.date}</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 tabular mt-0.5">${g.weight} kg • ${g.height} cm • Head ${g.head} cm</div>
+            </div>
+            <span class="text-xs font-bold accent-text shrink-0">Edit</span>
+          </div>`).join('') || '<p class="text-xs text-slate-500">No measurements yet. Tap + Add above.</p>';
+      }
+
+      const latest = sortedDesc[0];
+      if (!latest) { document.getElementById('growth-bars-wrap').innerHTML = ''; return; }
+      const ageMo = ageInMonths(latest.date);
+      document.getElementById('growth-bars-wrap').innerHTML = ['weight', 'height', 'head'].map(k => {
+        const pct = estimatePercentile(k, ageMo, latest[k]);
+        const plain = pct >= 50
+          ? `top ${(100 - pct).toFixed(1)}% among peers`
+          : `bottom ${pct.toFixed(1)}% among peers`;
+        const refK = WHO_DATA[sexKey][k];
+        return `
+          <div class="card-surface rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3.5 shadow-sm">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-xs text-slate-500 dark:text-slate-400 font-bold">${refK.label}</div>
+                <div class="text-lg font-black tabular">${latest[k]} ${refK.unit}</div>
+              </div>
+              <span class="px-2 py-1 rounded-lg accent-soft text-xs font-extrabold tabular">${pct.toFixed(1)}%</span>
+            </div>
+            <div class="relative h-2 rounded-full bg-slate-200 dark:bg-slate-700 mt-2.5">
+              <div class="h-full rounded-full accent-bg" style="width:${Math.min(100, Math.max(2, pct))}%"></div>
+              <div class="w-3 h-3 rounded-full bg-emerald-400 border-2 border-white dark:border-slate-900 absolute top-1/2 -translate-y-1/2 -translate-x-1/2" style="left:${Math.min(100, Math.max(2, pct))}%"></div>
+            </div>
+            <div class="flex justify-between text-[10px] text-slate-400 mt-1"><span>0%</span><span>50%</span><span>100%</span></div>
+            <div class="text-xs text-slate-600 dark:text-slate-300 mt-1">${refK.label}: ${plain}</div>
+          </div>`;
+      }).join('');
+    }
+
+    function setHealthCat(cat) {
+      state.healthCat = cat;
+      saveState();
+      renderHealth();
+    }
+
+    function toggleScheduleDone(id) {
+      const c = getChild();
+      c.scheduleDone[id] = !c.scheduleDone[id];
+      saveState();
+      renderHealth();
+      toast(c.scheduleDone[id] ? 'Marked as Done' : 'Unchecked');
+    }
+
+    function renderHealth() {
+      const c = getChild();
+      const sex = c.sex === 'boy' ? 'boy' : 'girl';
+      document.getElementById('health-sex-badge').textContent = sex === 'boy' ? '👦 Boy Care' : '👧 Girl Care';
+      document.getElementById('health-sex-notes').innerHTML = `
+        <div class="font-extrabold text-sky-900 dark:text-sky-200">${sex === 'boy' ? 'Boy-Specific Care Notes:' : 'Girl-Specific Care Notes:'}</div>
+        <ul class="list-disc pl-4 space-y-0.5">${SEX_HEALTH_NOTES[sex].map(n => `<li>${n}</li>`).join('')}</ul>`;
+
+      ['DE', 'US', 'CH'].forEach(r => {
+        const el = document.getElementById(`std-chk-${r}`);
+        if (el) el.checked = !!state.enabledStandards[r];
+      });
+
+      const cat = state.healthCat || 'immunizations';
+      ['immunizations', 'checkups', 'dental'].forEach(k => {
+        document.getElementById(`hcat-${k}`).className = `px-2.5 py-1 rounded-lg text-xs font-bold ${k === cat ? 'accent-bg' : 'bg-slate-100 dark:bg-slate-800'}`;
+      });
+      const activeRegs = Object.keys(state.enabledStandards).filter(k => state.enabledStandards[k]);
+      const showPast = document.getElementById('health-show-past').checked;
+      const birthMs = new Date(c.birthDate).getTime();
+      const now = Date.now();
+      const seenMerge = new Set();
+
+      const items = SCHEDULE_DEFS.filter(s => s.cat === cat).filter(s => {
+        if (!s.regions.some(r => activeRegs.includes(r))) return false;
+        if (activeRegs.length > 1 && s.mergeKey) {
+          if (seenMerge.has(s.mergeKey)) return false;
+          seenMerge.add(s.mergeKey);
+        }
+        return true;
+      }).filter(s => {
+        if (showPast || c.scheduleDone[s.id]) return true;
+        const endMs = birthMs + s.endMo * 30.4375 * 86400000;
+        return endMs >= now - 14 * 86400000;
+      });
+
+      document.getElementById('health-list').innerHTML = items.map(s => {
+        const startD = new Date(birthMs + s.startMo * 30.4375 * 86400000);
+        const endD = new Date(birthMs + s.endMo * 30.4375 * 86400000);
+        const done = !!c.scheduleDone[s.id];
+        const detail = c.scheduleDetails[s.id] || {};
+        const badge = done ? 'Completed' : (now >= startD && now <= endD ? 'Due Now' : now > endD ? 'Past' : 'Upcoming');
+        const badgeCls = done ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200'
+          : badge === 'Due Now' ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200'
+          : badge === 'Past' ? 'bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300'
+          : 'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-200';
+        const metaLine = [detail.clinic, detail.doctor, detail.lot ? `Lot #${detail.lot}` : ''].filter(Boolean).join(' • ');
+        return `
+          <div onclick="openScheduleModal('${s.id}')" class="cursor-pointer p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2 hover:border-emerald-400">
+            <div class="min-w-0">
+              <div class="text-sm font-bold text-slate-900 dark:text-white">${s.title}</div>
+              ${s.info ? `<div class="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">${s.info}</div>` : ''}
+              <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${badgeCls}">${badge}</span>
+                <span class="text-[11px] text-slate-500 dark:text-slate-400 tabular">${detail.dateTime ? new Date(detail.dateTime).toLocaleString([], { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : `${startD.toISOString().slice(0,10)} ~ ${endD.toISOString().slice(0,10)}`}</span>
+              </div>
+              ${metaLine ? `<div class="text-[11px] text-slate-600 dark:text-slate-300 mt-1">${metaLine}</div>` : `<div class="text-[10px] text-slate-400 mt-1">Tap to add clinic, doctor, lot #</div>`}
+              ${detail.notes ? `<div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${detail.notes}</div>` : ''}
+            </div>
+            <button type="button" onclick="event.stopPropagation(); toggleScheduleDone('${s.id}')" class="px-3 py-1.5 rounded-xl border text-xs font-bold shrink-0 ${done ? 'bg-emerald-600 text-white border-emerald-600' : 'border-emerald-500 text-emerald-700 dark:text-emerald-300'}">${done ? '✓ Done' : 'Done'}</button>
+          </div>`;
+      }).join('') || `<p class="text-xs text-slate-500">Select at least one health standard above.</p>`;
+    }
+
+    function openModal(title, html) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = html;
+      document.getElementById('modal-overlay').classList.remove('hidden');
+    }
+    function closeModal() { document.getElementById('modal-overlay').classList.add('hidden'); }
+
+    function openScheduleModal(id) {
+      const c = getChild();
+      const s = SCHEDULE_DEFS.find(x => x.id === id);
+      if (!s) return;
+      const d = c.scheduleDetails[id] || {};
+      openModal(s.title, `
+        ${s.info ? `<p class="text-xs text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 p-2.5 rounded-xl">${s.info}</p>` : ''}
+        <label class="block text-xs font-bold">Date & Time
+          <input type="datetime-local" id="sd-dt" value="${d.dateTime ? toLocalDatetimeInput(d.dateTime) : toLocalDatetimeInput()}" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+        </label>
+        <label class="block text-xs font-bold">Clinic / Practice
+          <input type="text" id="sd-clinic" value="${d.clinic || ''}" placeholder="e.g. Klinikum Amberg" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+        </label>
+        <div class="grid grid-cols-2 gap-2">
+          <label class="block text-xs font-bold">Doctor
+            <input type="text" id="sd-doctor" value="${d.doctor || ''}" placeholder="e.g. Dr. Weber" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+          </label>
+          <label class="block text-xs font-bold">Vaccine Lot #
+            <input type="text" id="sd-lot" value="${d.lot || ''}" placeholder="e.g. AB1234" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+          </label>
+        </div>
+        <label class="block text-xs font-bold">Notes
+          <textarea id="sd-notes" rows="2" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">${d.notes || ''}</textarea>
+        </label>
+        <button type="button" id="sd-save" class="w-full py-2.5 rounded-xl accent-bg font-bold">Save Details</button>
+      `);
+      document.getElementById('sd-save').onclick = () => {
+        c.scheduleDetails[id] = {
+          dateTime: document.getElementById('sd-dt').value ? new Date(document.getElementById('sd-dt').value).toISOString() : '',
+          clinic: document.getElementById('sd-clinic').value.trim(),
+          doctor: document.getElementById('sd-doctor').value.trim(),
+          lot: document.getElementById('sd-lot').value.trim(),
+          notes: document.getElementById('sd-notes').value.trim()
+        };
+        saveState(); renderHealth(); closeModal(); toast('Appointment details saved');
+      };
+    }
+
+    function openEventModal(type, editId = null, prefill = {}) {
+      const c = getChild();
+      const ev = editId ? c.events.find(e => e.id === editId) : null;
+      const dtVal = toLocalDatetimeInput(ev ? ev.time : Date.now());
+      let fields = '';
+      if (type === 'breastfeed') {
+        const lM = ev?.leftMin ?? prefill.leftMin ?? 10;
+        const rM = ev?.rightMin ?? prefill.rightMin ?? 0;
+        const side = ev?.side ?? (lM && rM ? 'both' : rM ? 'right' : 'left');
+        fields = `
+          <div class="grid grid-cols-3 gap-2">
+            <label class="text-xs font-bold">Side<select id="ev-side" class="mt-1 w-full rounded-xl px-2 py-2 bg-slate-100 dark:bg-slate-800"><option value="left" ${side==='left'?'selected':''}>Left</option><option value="right" ${side==='right'?'selected':''}>Right</option><option value="both" ${side==='both'?'selected':''}>Both</option></select></label>
+            <label class="text-xs font-bold">Left (m)<input id="ev-lmin" type="number" value="${lM}" class="mt-1 w-full rounded-xl px-2 py-2 bg-slate-100 dark:bg-slate-800" /></label>
+            <label class="text-xs font-bold">Right (m)<input id="ev-rmin" type="number" value="${rM}" class="mt-1 w-full rounded-xl px-2 py-2 bg-slate-100 dark:bg-slate-800" /></label>
+          </div>`;
+      } else if (type === 'pump') {
+        const side = ev?.side ?? prefill.side ?? 'both';
+        fields = `
+          <label class="block text-xs font-bold">Side<select id="ev-side" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800"><option value="both" ${side==='both'?'selected':''}>Both</option><option value="left" ${side==='left'?'selected':''}>Left</option><option value="right" ${side==='right'?'selected':''}>Right</option></select></label>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="text-xs font-bold">Left (ml)<input id="ev-lvol" type="number" value="${ev?.leftVol ?? 60}" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800" /></label>
+            <label class="text-xs font-bold">Right (ml)<input id="ev-rvol" type="number" value="${ev?.rightVol ?? 60}" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800" /></label>
+          </div>
+          <label class="block text-xs font-bold">Storage<select id="ev-storage" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800">
+            <option value="Fridge" ${ev?.storage==='Fridge'?'selected':''}>Fridge</option>
+            <option value="Freezer" ${ev?.storage==='Freezer'?'selected':''}>Freezer</option>
+            <option value="Fed immediately" ${ev?.storage==='Fed immediately'?'selected':''}>Fed immediately</option>
+          </select></label>`;
+      } else if (type === 'bottle') {
+        const content = ev?.content || 'Breastmilk';
+        fields = `
+          <div class="grid grid-cols-2 gap-2">
+            <label class="text-xs font-bold">Volume (ml)<input id="ev-vol" type="number" value="${ev?.volumeMl ?? 90}" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800" /></label>
+            <label class="text-xs font-bold">Content<select id="ev-content" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800"><option ${content==='Breastmilk'?'selected':''}>Breastmilk</option><option ${content==='Formula'?'selected':''}>Formula</option></select></label>
+          </div>`;
+      } else if (type === 'diaper') {
+        const dt = ev?.diaperType || 'wet';
+        fields = `
+          <div class="grid grid-cols-2 gap-2">
+            <label class="text-xs font-bold">Type<select id="ev-dtype" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800"><option value="wet" ${dt==='wet'?'selected':''}>Wet</option><option value="dirty" ${dt==='dirty'?'selected':''}>Dirty</option><option value="mix" ${dt==='mix'?'selected':''}>Mix</option></select></label>
+            <label class="text-xs font-bold">Color<select id="ev-color" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800"><option ${ev?.color==='Yellow'?'selected':''}>Yellow</option><option ${ev?.color==='Green'?'selected':''}>Green</option><option ${ev?.color==='Brown'?'selected':''}>Brown</option><option ${ev?.color==='Dark'?'selected':''}>Dark</option></select></label>
+          </div>
+          <div class="flex gap-4 text-xs font-bold">
+            <label class="flex items-center gap-1.5"><input id="ev-cream" type="checkbox" ${ev?.cream?'checked':''}/> Cream</label>
+            <label class="flex items-center gap-1.5"><input id="ev-blowout" type="checkbox" ${ev?.blowout?'checked':''}/> Blowout</label>
+          </div>
+          ${!ev ? `<label class="flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-300"><input id="ev-deduct-stock" type="checkbox" checked /> Deduct 1 from diaper stock (${c.diaperStock?.count ?? 0} left)</label>` : ''}`;
+      } else if (type === 'sleep') {
+        const q = ev?.quality || 'Good';
+        const loc = ev?.location || 'Crib';
+        fields = `
+          <div class="grid grid-cols-3 gap-2">
+            <label class="text-xs font-bold">Type<select id="ev-stype" class="mt-1 w-full rounded-xl px-2 py-2 bg-slate-100 dark:bg-slate-800"><option ${ev?.sleepType==='Nap'?'selected':''}>Nap</option><option ${ev?.sleepType==='Night'?'selected':''}>Night</option></select></label>
+            <label class="text-xs font-bold">Minutes<input id="ev-dur" type="number" value="${ev?.durationMin ?? prefill.durationMin ?? 45}" class="mt-1 w-full rounded-xl px-2 py-2 bg-slate-100 dark:bg-slate-800" /></label>
+            <label class="text-xs font-bold">Location<select id="ev-loc" class="mt-1 w-full rounded-xl px-2 py-2 bg-slate-100 dark:bg-slate-800">
+              ${['Crib','Bassinet','Bed / Co-sleep','Stroller','Car seat','Carrier','Held / Arms'].map(l => `<option value="${l}" ${loc===l?'selected':''}>${l}</option>`).join('')}
+            </select></label>
+          </div>
+          <div>
+            <div class="text-xs font-bold mb-1">Sleep Quality</div>
+            <div class="grid grid-cols-4 gap-1.5 text-xs font-bold">
+              ${['Bad','Fair','Good','Great'].map(opt => `<label class="flex items-center justify-center gap-1 p-2 rounded-xl bg-slate-100 dark:bg-slate-800 cursor-pointer"><input type="radio" name="ev-quality" value="${opt}" ${q===opt?'checked':''}/> ${opt}</label>`).join('')}
+            </div>
+          </div>`;
+      } else if (type === 'medicine') {
+        const activeMeds = [...new Set(c.events.filter(e => e.type === 'medicine' && e.medName).map(e => e.medName))];
+        const isRepeat = ev ? Number(ev.recurringHours) > 0 : true;
+        const unit = ev?.doseUnit || 'drops';
+        fields = `
+          <label class="block text-xs font-bold">Active Medication
+            <select id="ev-med-sel" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800">
+              ${activeMeds.map(m => `<option value="${m}" ${ev?.medName===m?'selected':''}>${m}</option>`).join('')}
+              <option value="__new__">+ New medication</option>
+            </select>
+          </label>
+          <input id="ev-med-name" type="text" placeholder="Medication name" value="${ev?.medName || activeMeds[0] || ''}" class="w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800" />
+          <div class="grid grid-cols-2 gap-2">
+            <label class="text-xs font-bold">Dose<input id="ev-dose" value="${ev?.dose || '1'}" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800" /></label>
+            <label class="text-xs font-bold">Unit<select id="ev-dose-unit" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800">
+              ${['drops','mL','suppository','pill(s)','tsp','mg','puffs'].map(u => `<option value="${u}" ${unit===u?'selected':''}>${u}</option>`).join('')}
+            </select></label>
+          </div>
+          <label class="flex items-center gap-2 text-xs font-bold">
+            <input id="ev-repeat-chk" type="checkbox" ${isRepeat ? 'checked' : ''} />
+            <span>Repeat medication</span>
+          </label>
+          <label id="ev-rec-wrap" class="block text-xs font-bold ${isRepeat ? '' : 'hidden'}">Repeat every (hrs)
+            <input id="ev-rec" type="number" value="${ev?.recurringHours || 24}" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800" />
+          </label>`;
+      } else if (type === 'temperature') {
+        fields = `
+          <div class="grid grid-cols-2 gap-2">
+            <label class="text-xs font-bold">Temp (°C)<input id="ev-temp" type="number" step="0.1" value="${ev?.tempC ?? 36.8}" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800" /></label>
+            <label class="text-xs font-bold">Location<select id="ev-tloc" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800">
+              ${['Rectal','Armpit','Ear','Forehead','Oral'].map(l => `<option ${ev?.tempLoc===l?'selected':''}>${l}</option>`).join('')}
+            </select></label>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">⚠️ Fever alarm triggers at <strong>38.0°C</strong> or higher.</p>`;
+      } else if (type === 'milestone') {
+        fields = `
+          <label class="block text-xs font-bold">Photo (optional)
+            <input id="ev-photo" type="file" accept="image/*" class="mt-1 w-full text-xs rounded-xl px-2 py-2 bg-slate-100 dark:bg-slate-800" />
+          </label>
+          ${ev?.photo ? `<img id="ev-photo-preview" src="${ev.photo}" class="rounded-xl max-h-32 w-auto object-cover border border-slate-200 dark:border-slate-700" />` : `<img id="ev-photo-preview" class="hidden rounded-xl max-h-32 w-auto object-cover border border-slate-200 dark:border-slate-700" />`}`;
+      } else if (type === 'bath') {
+        fields = `
+          <label class="block text-xs font-bold">Type<select id="ev-btype" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800"><option>Full bath</option><option>Sponge bath</option><option>Quick wipe</option></select></label>
+          <div class="flex gap-4 text-xs font-bold">
+            <label class="flex items-center gap-1.5"><input id="ev-soap" type="checkbox" ${ev?.soap?'checked':''}/> Soap</label>
+            <label class="flex items-center gap-1.5"><input id="ev-shampoo" type="checkbox" ${ev?.shampoo?'checked':''}/> Shampoo</label>
+          </div>`;
+      } else if (type === 'solids') {
+        const rx = ev?.reaction || 'Liked';
+        fields = `
+          <div class="grid grid-cols-2 gap-2">
+            <label class="text-xs font-bold">Food<input id="ev-food" value="${ev?.food||''}" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800"/></label>
+            <label class="text-xs font-bold">Amount<input id="ev-amt" value="${ev?.amount||''}" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800"/></label>
+          </div>
+          <div>
+            <div class="text-xs font-bold mb-1">Reaction</div>
+            <div class="grid grid-cols-4 gap-1.5 text-xs font-bold">
+              ${['Loved','Liked','Loathed','Allergy'].map(opt => `<label class="flex items-center justify-center gap-1 p-2 rounded-xl bg-slate-100 dark:bg-slate-800 cursor-pointer"><input type="radio" name="ev-reaction" value="${opt}" ${rx===opt?'checked':''}/> ${opt}</label>`).join('')}
+            </div>
+          </div>`;
+      } else if (type === 'spitup') {
+        fields = `<label class="block text-xs font-bold">Amount<select id="ev-spit" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800"><option>Small</option><option>Medium</option><option>Large</option></select></label>`;
+      } else if (type === 'mood') {
+        fields = `<label class="block text-xs font-bold">Mood<select id="ev-mood" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800"><option>Happy</option><option>Calm</option><option>Fussy</option><option>Crying</option></select></label>`;
+      } else if (type === 'tummy') {
+        fields = `<label class="block text-xs font-bold">Minutes<input id="ev-dur" type="number" value="${ev?.durationMin ?? prefill.durationMin ?? 5}" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800"/></label>`;
+      }
+
+      openModal(`${ev ? 'Edit' : 'Log'} ${eventIcon(type)} ${type.charAt(0).toUpperCase() + type.slice(1)}`, `
+        <label class="block text-xs font-bold">Date & Time
+          <input id="ev-time" type="datetime-local" value="${dtVal}" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800" />
+        </label>
+        ${fields}
+        <label class="block text-xs font-bold">Notes
+          <input id="ev-notes" type="text" value="${ev?.notes || ''}" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800" />
+        </label>
+        <div class="flex gap-2">
+          ${ev ? `<button type="button" id="ev-del" class="px-4 py-2.5 rounded-xl bg-rose-100 text-rose-700 font-bold">Delete</button>` : ''}
+          <button type="button" id="ev-save" class="flex-1 py-2.5 rounded-xl accent-bg font-bold">Save</button>
+        </div>
+      `);
+
+      if (type === 'medicine') {
+        const sel = document.getElementById('ev-med-sel');
+        const inp = document.getElementById('ev-med-name');
+        sel.onchange = () => { inp.value = sel.value === '__new__' ? '' : sel.value; };
+        const repChk = document.getElementById('ev-repeat-chk');
+        const recWrap = document.getElementById('ev-rec-wrap');
+        repChk.onchange = () => recWrap.classList.toggle('hidden', !repChk.checked);
+      }
+
+      let pendingPhoto = ev?.photo || '';
+      if (type === 'milestone') {
+        const fileInp = document.getElementById('ev-photo');
+        const prev = document.getElementById('ev-photo-preview');
+        fileInp.onchange = () => {
+          const f = fileInp.files && fileInp.files[0];
+          if (!f) return;
+          const r = new FileReader();
+          r.onload = () => { pendingPhoto = r.result; prev.src = pendingPhoto; prev.classList.remove('hidden'); };
+          r.readAsDataURL(f);
+        };
+      }
+
+      document.getElementById('ev-save').onclick = () => {
+        const obj = {
+          id: ev ? ev.id : 'ev_' + Date.now(),
+          type,
+          time: new Date(document.getElementById('ev-time').value || Date.now()).toISOString(),
+          notes: document.getElementById('ev-notes').value.trim()
+        };
+        let deductedStock = false;
+        if (type === 'breastfeed') {
+          obj.side = document.getElementById('ev-side').value;
+          obj.leftMin = Number(document.getElementById('ev-lmin').value || 0);
+          obj.rightMin = Number(document.getElementById('ev-rmin').value || 0);
+        } else if (type === 'pump') {
+          obj.side = document.getElementById('ev-side').value;
+          obj.leftVol = Number(document.getElementById('ev-lvol').value || 0);
+          obj.rightVol = Number(document.getElementById('ev-rvol').value || 0);
+          obj.volumeMl = obj.side === 'both' ? obj.leftVol + obj.rightVol : (obj.side === 'left' ? obj.leftVol : obj.rightVol);
+          obj.storage = document.getElementById('ev-storage').value;
+        } else if (type === 'bottle') {
+          obj.volumeMl = Number(document.getElementById('ev-vol').value || 0);
+          obj.content = document.getElementById('ev-content').value;
+        } else if (type === 'diaper') {
+          obj.diaperType = document.getElementById('ev-dtype').value;
+          obj.color = document.getElementById('ev-color').value;
+          obj.cream = document.getElementById('ev-cream').checked;
+          obj.blowout = document.getElementById('ev-blowout').checked;
+const deductChk = document.getElementById('ev-deduct-stock');
+        if (!ev && deductChk && deductChk.checked) {
+          const sz = c.diaperStock.size || 'Newborn';
+          c.diaperSizes[sz] = Math.max(0, Number(c.diaperSizes[sz] || 0) - 1);
+          c.diaperStock.count = Object.values(c.diaperSizes).reduce((a, b) => a + Number(b || 0), 0);
+          deductedStock = true;
+        }
+
+        } else if (type === 'sleep') {
+          obj.sleepType = document.getElementById('ev-stype').value;
+          obj.durationMin = Number(document.getElementById('ev-dur').value || 0);
+          obj.location = document.getElementById('ev-loc').value;
+          obj.quality = document.querySelector('input[name="ev-quality"]:checked')?.value || 'Good';
+        } else if (type === 'medicine') {
+          obj.medName = document.getElementById('ev-med-name').value.trim() || 'Medicine';
+          obj.dose = document.getElementById('ev-dose').value.trim();
+          obj.doseUnit = document.getElementById('ev-dose-unit').value;
+          obj.recurringHours = document.getElementById('ev-repeat-chk').checked ? Number(document.getElementById('ev-rec').value || 0) : 0;
+        } else if (type === 'temperature') {
+          obj.tempC = Number(document.getElementById('ev-temp').value || 36.8);
+          obj.tempLoc = document.getElementById('ev-tloc').value;
+        } else if (type === 'milestone') {
+          if (pendingPhoto) obj.photo = pendingPhoto;
+        } else if (type === 'bath') {
+          obj.bathType = document.getElementById('ev-btype').value;
+          obj.soap = document.getElementById('ev-soap').checked;
+          obj.shampoo = document.getElementById('ev-shampoo').checked;
+        } else if (type === 'solids') {
+          obj.food = document.getElementById('ev-food').value.trim();
+          obj.amount = document.getElementById('ev-amt').value.trim();
+          obj.reaction = document.querySelector('input[name="ev-reaction"]:checked')?.value || '';
+        } else if (type === 'spitup') {
+          obj.spitSize = document.getElementById('ev-spit').value;
+        } else if (type === 'mood') {
+          obj.mood = document.getElementById('ev-mood').value;
+        } else if (type === 'tummy') {
+          obj.durationMin = Number(document.getElementById('ev-dur').value || 0);
+        }
+
+        const prevCopy = ev ? { ...ev } : null;
+        if (ev) {
+          const idx = c.events.findIndex(x => x.id === ev.id);
+          if (idx >= 0) c.events[idx] = obj;
+        } else {
+          c.events.push(obj);
+        }
+        saveState(); renderAll(); closeModal();
+
+        toast(deductedStock ? `Saved (Diaper stock: ${c.diaperStock.count})` : 'Saved!', () => {
+          if (prevCopy) {
+            const idx = c.events.findIndex(x => x.id === obj.id);
+            if (idx >= 0) c.events[idx] = prevCopy;
+          } else {
+            c.events = c.events.filter(x => x.id !== obj.id);
+            if (deductedStock) c.diaperStock.count += 1;
+          }
+          saveState(); renderAll();
+        });
+      };
+
+      const delBtn = document.getElementById('ev-del');
+      if (delBtn && ev) {
+        delBtn.onclick = () => {
+          const deleted = { ...ev };
+          c.events = c.events.filter(x => x.id !== ev.id);
+          saveState(); renderAll(); closeModal();
+          toast('Deleted event', () => {
+            c.events.push(deleted);
+            saveState(); renderAll();
+          });
+        };
+      }
+    }
+
+    function openSettingsModal() {
+      const c = getChild();
+      openModal('Settings, Kids & Backup', `
+        <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Active Child</span>
+            <button type="button" id="set-add-child" class="px-2 py-1 rounded-lg accent-bg text-[11px] font-bold">+ Add Child</button>
+          </div>
+          <label class="block text-xs font-bold">Name<input id="set-name" value="${c.name}" class="mt-1 w-full rounded-xl px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700"/></label>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="block text-xs font-bold">Birthdate<input id="set-birth" type="date" value="${c.birthDate}" class="mt-1 w-full rounded-xl px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700"/></label>
+            <label class="block text-xs font-bold">Sex<select id="set-sex" class="mt-1 w-full rounded-xl px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+              <option value="girl" ${c.sex==='girl'?'selected':''}>👧 Girl</option>
+              <option value="boy" ${c.sex==='boy'?'selected':''}>👦 Boy</option>
+            </select></label>
+          </div>
+          <label class="block text-xs font-bold">Feed Interval (minutes)<input id="set-int" type="number" value="${c.feedIntervalMin}" class="mt-1 w-full rounded-xl px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700"/></label>
+        </div>
+
+        <label class="block text-xs font-bold">UI Accent Theme
+          <select id="set-theme" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800">
+            <option value="sage" ${state.accent==='sage'?'selected':''}>🌿 Calm Sage</option>
+            <option value="krkit" ${state.accent==='krkit'?'selected':''}>🟢 Baby Kit (Dark Emerald)</option>
+            <option value="lavender" ${state.accent==='lavender'?'selected':''}>💜 Soft Lavender</option>
+            <option value="peach" ${state.accent==='peach'?'selected':''}>🍑 Warm Peach</option>
+          </select>
+        </label>
+
+        <button type="button" id="set-save" class="w-full py-2.5 rounded-xl accent-bg font-bold">Save Settings</button>
+
+        <div class="border-t border-slate-200 dark:border-slate-700 pt-3 space-y-2">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Data Backup & Pediatric Export</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="btn-export-json" class="py-2 rounded-xl bg-sky-100 dark:bg-sky-900/50 text-sky-800 dark:text-sky-100 text-xs font-bold">⬇ Export JSON</button>
+            <label class="py-2 rounded-xl bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-100 text-xs font-bold text-center cursor-pointer">
+              ⬆ Import JSON
+              <input type="file" id="inp-import-json" accept="application/json" class="hidden" />
+            </label>
+          </div>
+          <button type="button" id="btn-export-csv" class="w-full py-2 rounded-xl bg-indigo-100 dark:bg-indigo-900/50 text-indigo-800 dark:text-indigo-100 text-xs font-bold">🩺 Export Pediatrician CSV (Growth + Vaccines + Temps)</button>
+          ${state.children.length > 1 ? `<button type="button" id="set-del-child" class="w-full py-2 rounded-xl bg-amber-100 text-amber-800 text-xs font-bold">Remove Current Child (${c.name})</button>` : ''}
+          <button type="button" id="set-reset" class="w-full py-2 rounded-xl bg-rose-100 text-rose-700 text-xs font-bold">Wipe All Data (Start Blank)</button>
+        </div>
+      `);
+
+      document.getElementById('set-save').onclick = () => {
+        c.name = document.getElementById('set-name').value.trim() || 'Baby';
+        c.birthDate = document.getElementById('set-birth').value || c.birthDate;
+        c.sex = document.getElementById('set-sex').value;
+        c.feedIntervalMin = Math.max(30, Number(document.getElementById('set-int').value || 180));
+        state.accent = document.getElementById('set-theme').value;
+        applyTheme(); saveState(); renderAll(); closeModal(); toast('Settings saved');
+      };
+
+      document.getElementById('set-add-child').onclick = () => {
+        const nc = createBlankChild('c_' + Date.now(), `Baby ${state.children.length + 1}`, 'boy');
+        state.children.push(nc);
+        state.activeChildId = nc.id;
+        saveState(); renderAll(); openSettingsModal(); toast('Added new child profile');
+      };
+
+      const delChildBtn = document.getElementById('set-del-child');
+      if (delChildBtn) {
+        delChildBtn.onclick = () => {
+          state.children = state.children.filter(x => x.id !== c.id);
+          state.activeChildId = state.children[0].id;
+          saveState(); renderAll(); closeModal(); toast('Child removed');
+        };
+      }
+
+      document.getElementById('btn-export-json').onclick = () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `baby-os-backup-${new Date().toISOString().slice(0,10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        toast('Backup downloaded!');
+      };
+
+      document.getElementById('btn-export-csv').onclick = exportPediatricCSV;
+
+      document.getElementById('inp-import-json').onchange = (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            const data = JSON.parse(r.result);
+            if (!data || !Array.isArray(data.children)) { toast('Invalid backup file'); return; }
+            state = { ...defaultState(), ...data };
+            applyTheme(); saveState(); renderAll(); closeModal(); toast('Backup restored!');
+          } catch (err) { toast('Could not read JSON'); }
+        };
+        r.readAsText(f);
+      };
+
+      document.getElementById('set-reset').onclick = () => {
+        localStorage.removeItem(STORAGE_KEY);
+        state = defaultState();
+        applyTheme(); saveState(); renderAll(); closeModal(); toast('All data wiped');
+      };
+    }
+
+    function openGrowthModal(editId = null) {
+      const c = getChild();
+      const existing = editId ? c.growth.find(x => x.id === editId) : null;
+      openModal(existing ? 'Edit Growth Measurement' : 'Add Growth Measurement', `
+        <label class="block text-xs font-bold">Date<input id="gm-date" type="date" value="${existing ? existing.date : new Date().toISOString().slice(0,10)}" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800"/></label>
+        <label class="block text-xs font-bold">Weight (kg)<input id="gm-w" type="number" step="0.01" value="${existing ? existing.weight : ''}" placeholder="e.g. 3.5" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800"/></label>
+        <label class="block text-xs font-bold">Height (cm)<input id="gm-h" type="number" step="0.1" value="${existing ? existing.height : ''}" placeholder="e.g. 51.0" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800"/></label>
+        <label class="block text-xs font-bold">Head (cm)<input id="gm-hd" type="number" step="0.1" value="${existing ? existing.head : ''}" placeholder="e.g. 35.0" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800"/></label>
+        <div class="flex gap-2">
+          ${existing ? `<button type="button" id="gm-del" class="px-4 py-2.5 rounded-xl bg-rose-100 text-rose-700 font-bold">Delete</button>` : ''}
+          <button type="button" id="gm-save" class="flex-1 py-2.5 rounded-xl accent-bg font-bold">${existing ? 'Save Changes' : 'Save Measurement'}</button>
+        </div>
+      `);
+      document.getElementById('gm-save').onclick = () => {
+        const entry = {
+          id: existing ? existing.id : 'g_' + Date.now(),
+          date: document.getElementById('gm-date').value,
+          weight: Number(document.getElementById('gm-w').value || 0),
+          height: Number(document.getElementById('gm-h').value || 0),
+          head: Number(document.getElementById('gm-hd').value || 0)
+        };
+        if (existing) {
+          const idx = c.growth.findIndex(x => x.id === existing.id);
+          if (idx >= 0) c.growth[idx] = entry;
+        } else {
+          c.growth.push(entry);
+        }
+        saveState(); renderGrowth(); closeModal(); toast(existing ? 'Measurement updated' : 'Measurement added');
+      };
+      const delBtn = document.getElementById('gm-del');
+      if (delBtn && existing) {
+        delBtn.onclick = () => {
+          c.growth = c.growth.filter(x => x.id !== existing.id);
+          saveState(); renderGrowth(); closeModal(); toast('Measurement deleted');
+        };
+      }
+    }
+
+function switchTab(tab) {
+    ['home', 'timeline', 'growth', 'health', 'supplies'].forEach(t => {
+      document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+    });
+    document.querySelectorAll('.nav-btn').forEach(b => {
+      const active = b.getAttribute('data-tab') === tab;
+      b.classList.toggle('accent-text', active);
+      b.classList.toggle('text-slate-500', !active);
+    });
+    if (tab === 'growth') renderGrowth();
+    if (tab === 'health') renderHealth();
+    if (tab === 'timeline') renderTimeline();
+    if (tab === 'supplies') renderSuppliesTab();
+  }
+
+    function nurseryQuick(action) {
+      if (action === 'feedL') { startDualTimer('feed', 'L'); toast('Feed L started'); }
+      else if (action === 'feedR') { startDualTimer('feed', 'R'); toast('Feed R started'); }
+      else if (action === 'switch') { switchDualTimer('feed'); toast('Switched breast'); }
+      else if (action === 'pump') { startDualTimer('pump', 'L'); toast('Pump timer started'); }
+      else if (action === 'sleep') { document.getElementById('sleep-btn-toggle').click(); }
+      else if (action === 'diaper') { document.getElementById('nursery-overlay').classList.add('hidden'); openEventModal('diaper'); }
+    }
+
+function startDualTimer(key, side) {
+    const c = getChild();
+    const t = c.timers[key];
+    if (key === 'feed' && !t.running && (!t.countdownRemainingMs || t.countdownRemainingMs <= 0)) {
+      t.countdownRemainingMs = (c.feedIntervalMin || 180) * 60000;
+    }
+    t.running = true;
+      t.activeSide = side;
+      t.lastTick = Date.now();
+      saveState();
+      updateTimerDOM(Date.now());
+    }
+    function switchDualTimer(key) {
+      const c = getChild();
+      const next = c.timers[key].activeSide === 'L' ? 'R' : 'L';
+      startDualTimer(key, next);
+    }
+
+function renderAll() {
+    renderHeader();
+    renderHandoff();
+    renderDiaperStock();
+    renderMilkStock();
+    applyTileOrder();
+    renderTimeline();
+    renderGrowth();
+    renderHealth();
+    renderSuppliesTab();
+    updateTimerDOM(Date.now());
+  }
+
+
+    document.getElementById('header-child-select').addEventListener('change', (e) => {
+      state.activeChildId = e.target.value;
+      saveState();
+      renderAll();
+    });
+    document.getElementById('timeline-prune-btn').addEventListener('click', () => {
+      const removed = autoPruneOldMonthEvents(true);
+      renderTimeline();
+      toast(removed > 0 ? `Cleared ${removed} old non-health events` : 'No prior-month non-health events');
+    });
+    ['DE', 'US', 'CH'].forEach(r => {
+      document.getElementById(`std-chk-${r}`).addEventListener('change', (e) => {
+        state.enabledStandards[r] = e.target.checked;
+        saveState();
+        renderHealth();
+      });
+    });
+
+    document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.getAttribute('data-tab'))));
+    document.querySelectorAll('.quick-log-btn').forEach(b => b.addEventListener('click', () => openEventModal(b.getAttribute('data-log'))));
+    document.getElementById('modal-close-btn').addEventListener('click', closeModal);
+    document.getElementById('settings-open-btn').addEventListener('click', openSettingsModal);
+    document.getElementById('add-growth-btn').addEventListener('click', () => openGrowthModal());
+    document.getElementById('theme-toggle-btn').addEventListener('click', () => { state.dark = !state.dark; applyTheme(); saveState(); });
+    document.getElementById('nursery-open-btn').addEventListener('click', () => document.getElementById('nursery-overlay').classList.remove('hidden'));
+    document.getElementById('nursery-close-btn').addEventListener('click', () => document.getElementById('nursery-overlay').classList.add('hidden'));
+    document.getElementById('toggle-layout-btn').addEventListener('click', () => {
+      editLayoutMode = !editLayoutMode;
+      document.getElementById('toggle-layout-btn').textContent = editLayoutMode ? 'Done' : 'Edit Layout';
+      applyTileOrder();
+    });
+    document.getElementById('health-show-past').addEventListener('change', renderHealth);
+
+    document.getElementById('feed-btn-l').addEventListener('click', () => startDualTimer('feed', 'L'));
+    document.getElementById('feed-btn-r').addEventListener('click', () => startDualTimer('feed', 'R'));
+    document.getElementById('feed-btn-switch').addEventListener('click', () => switchDualTimer('feed'));
+    document.getElementById('feed-btn-log').addEventListener('click', () => {
+const c = getChild();
+    const lMin = Math.round(c.timers.feed.leftMs / 60000);
+    const rMin = Math.round(c.timers.feed.rightMs / 60000);
+    c.timers.feed = { running: false, activeSide: null, leftMs: 0, rightMs: 0, lastTick: 0, countdownRemainingMs: 0 };
+    saveState();
+
+      openEventModal('breastfeed', null, { leftMin: lMin || 1, rightMin: rMin });
+    });
+
+    document.getElementById('pump-btn-l').addEventListener('click', () => startDualTimer('pump', 'L'));
+    document.getElementById('pump-btn-r').addEventListener('click', () => startDualTimer('pump', 'R'));
+    document.getElementById('pump-btn-switch').addEventListener('click', () => switchDualTimer('pump'));
+    document.getElementById('pump-btn-log').addEventListener('click', () => {
+      const c = getChild();
+      c.timers.pump = { running: false, activeSide: null, leftMs: 0, rightMs: 0, lastTick: 0 };
+      saveState();
+      openEventModal('pump', null, { side: 'both' });
+    });
+
+    document.getElementById('sleep-btn-toggle').addEventListener('click', () => {
+      const c = getChild();
+      if (c.timers.sleep.running) {
+        const dur = Math.max(1, Math.round((Date.now() - c.timers.sleep.startMs) / 60000));
+        c.timers.sleep = { running: false, startMs: 0 };
+        saveState();
+        openEventModal('sleep', null, { durationMin: dur });
+      } else {
+        c.timers.sleep = { running: true, startMs: Date.now() };
+        saveState();
+        updateTimerDOM(Date.now());
+      }
+    });
+
+    document.getElementById('tummy-btn-toggle').addEventListener('click', () => {
+      const c = getChild();
+      c.timers.tummy.running = !c.timers.tummy.running;
+      c.timers.tummy.lastTick = Date.now();
+      saveState();
+      updateTimerDOM(Date.now());
+    });
+    document.getElementById('tummy-btn-log').addEventListener('click', () => {
+      const c = getChild();
+      const dur = Math.max(1, Math.round(c.timers.tummy.elapsedMs / 60000));
+      c.timers.tummy = { running: false, elapsedMs: 0, lastTick: 0 };
+      saveState();
+      openEventModal('tummy', null, { durationMin: dur });
+    });
+
+    autoPruneOldMonthEvents();
+    applyTheme();
+    renderAll();
+    pullStateFromHA();
+    setInterval(pullStateFromHA, 10000);
+    setInterval(tickTimers, 1000);
+  </script>
+</body>
+</html>
