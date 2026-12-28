@@ -1,6 +1,6 @@
 name: "babyOPS"
 description: "Unified Baby Tracker with live Home Assistant sensors for automations"
-version: "1.3.1"
+version: "1.3.3"
 slug: "babyops"
 init: false
 arch: [aarch64, amd64, armhf, armv7, i386]
