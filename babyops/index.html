@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" class="light">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>babyOPS v1.3.3 - Common Baby Operating Picture</title>
+  <title>babyOPS v1.3.4 - Common Baby Operating Picture</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -22,6 +22,21 @@
         }
       }
     }
+  </script>
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem('babyops_state_v5');
+        var parsed = raw ? JSON.parse(raw) : null;
+        var accent = (parsed && ['sage', 'lavender', 'peach', 'krkit'].indexOf(parsed.accent) !== -1) ? parsed.accent : 'sage';
+        var isDark = (parsed && typeof parsed.dark === 'boolean') ? parsed.dark : true;
+        document.documentElement.setAttribute('data-theme', accent);
+        if (isDark || accent === 'krkit') document.documentElement.classList.add('dark');
+        else document.documentElement.classList.remove('dark');
+      } catch (e) {
+        document.documentElement.classList.add('dark');
+      }
+    })();
   </script>
   <style>
     :root, [data-theme="sage"] {
@@ -623,7 +638,7 @@
         children: [c],
         handoffNote: '',
         accent: 'sage',
-        dark: false,
+        dark: true,
         tileOrder: [...DEFAULT_TILES],
         enabledStandards: { DE: true, US: true, CH: false },
         growthMetric: 'weight',
@@ -704,8 +719,9 @@
         _lastServerSig = sig;
         state = { ...defaultState(), ...remote };
         autoPruneOldMonthEvents();
-        applyTheme();
-        renderAll();
+    applyTheme();
+    tickTimers();
+    renderAll();
       } catch (e) {}
     }
 
@@ -799,7 +815,7 @@
       const theme = ['sage', 'lavender', 'peach', 'krkit'].includes(state.accent) ? state.accent : 'sage';
       state.accent = theme;
       document.documentElement.setAttribute('data-theme', theme);
-      if (state.dark || theme === 'krkit') document.documentElement.classList.add('dark');
+      if (state.dark) document.documentElement.classList.add('dark');
       else document.documentElement.classList.remove('dark');
     }
 
@@ -1372,7 +1388,7 @@ const lastFeed = getLastFeedEvent();
       const feedClockEl = document.getElementById('feed-countdown-clock');
       const feedStatusEl = document.getElementById('feed-countdown-status');
       const nurseryFeedEl = document.getElementById('nursery-feed-countdown');
-      const activeFeedStart = c.timers?.feed?.running ? c.timers.feed.feedStartedAt : 0;
+      const activeFeedStart = c.timers?.feed?.feedStartedAt || 0;
       if (activeFeedStart) {
         const nextDue = activeFeedStart + c.feedIntervalMin * 60000;
         const diff = nextDue - now;
@@ -2282,7 +2298,12 @@ function renderAll() {
     document.getElementById('modal-close-btn').addEventListener('click', closeModal);
     document.getElementById('settings-open-btn').addEventListener('click', openSettingsModal);
     document.getElementById('add-growth-btn').addEventListener('click', () => openGrowthModal());
-    document.getElementById('theme-toggle-btn').addEventListener('click', () => { state.dark = !state.dark; applyTheme(); saveState(); });
+    document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+      state.dark = !state.dark;
+      if (!state.dark && state.accent === 'krkit') state.accent = 'sage';
+      applyTheme();
+      saveState();
+    });
     document.getElementById('nursery-open-btn').addEventListener('click', () => document.getElementById('nursery-overlay').classList.remove('hidden'));
     document.getElementById('nursery-close-btn').addEventListener('click', () => document.getElementById('nursery-overlay').classList.add('hidden'));
     document.getElementById('toggle-layout-btn').addEventListener('click', () => {
@@ -2299,7 +2320,7 @@ function renderAll() {
 const c = getChild();
     const lMin = Math.round(c.timers.feed.leftMs / 60000);
     const rMin = Math.round(c.timers.feed.rightMs / 60000);
-    c.timers.feed = { running: false, activeSide: null, leftMs: 0, rightMs: 0, lastTick: 0, feedStartedAt: 0 };
+    c.timers.feed = { running: false, activeSide: null, leftMs: 0, rightMs: 0, lastTick: 0, feedStartedAt: c.timers.feed.feedStartedAt || 0 };
     saveState();
 
       openEventModal('breastfeed', null, { leftMin: lMin || 1, rightMin: rMin });

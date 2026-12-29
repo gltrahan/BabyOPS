@@ -8,12 +8,14 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 PORT = int(os.environ.get("babyops_PORT", "8099"))
 DATA_FILE = os.environ.get("babyops_DATA_FILE", "/data/babyops_state.json")
+LEGACY_DATA_FILE = os.environ.get("babyops_LEGACY_DATA_FILE", "/data/baby_os_state.json")
 OPTIONS_FILE = os.environ.get("babyops_OPTIONS_FILE", "/data/options.json")
 HA_TOKEN = os.environ.get("HA_SUPERVISOR_TOKEN", "")
 HA_API_URL = os.environ.get("HA_API_URL", "http://supervisor/core/api")
 INDEX_PATH = os.path.join(os.path.dirname(__file__), "index.html")
 
 state_lock = threading.Lock()
+_alarm_state = {"feed_overdue": False, "medicine_due": False, "fever_alarm": False}
 
 
 def load_options():
@@ -30,6 +32,16 @@ def load_state():
     try:
         with open(DATA_FILE, "r", encoding="utf-8") as f:
             return json.load(f)
+    except FileNotFoundError:
+        if LEGACY_DATA_FILE and os.path.exists(LEGACY_DATA_FILE):
+            try:
+                with open(LEGACY_DATA_FILE, "r", encoding="utf-8") as f:
+                    legacy = json.load(f)
+                save_state(legacy)
+                return legacy
+            except Exception:
+                return None
+        return None
     except Exception:
         return None
 
@@ -61,7 +73,12 @@ def compute_summary(state):
     interval_min = int(state.get("feedIntervalMin", 180))
 
     last_feed = next(
-        (e for e in events if e.get("type") in ("breastfeed", "bottle") or (e.get("type") == "pump" and e.get("storage") == "Fed immediately")),
+        (
+            e
+            for e in events
+            if e.get("type") in ("breastfeed", "bottle")
+            or (e.get("type") == "pump" and e.get("storage") == "Fed immediately")
+        ),
         None,
     )
     next_feed_in_min = None
@@ -214,7 +231,9 @@ def push_all_to_ha(state):
         "on" if summary["fever_alarm"] else "off",
         {"friendly_name": "babyOPS Fever Alarm", "device_class": "problem", "icon": "mdi:thermometer-alert"},
     )
+
     nm = summary["next_med"]
+    medicine_due = bool(nm and nm["due_in_min"] <= 0)
     ha_set_state(
         "sensor.babyops_next_medicine",
         nm["due_in_min"] if nm else "unknown",
@@ -225,6 +244,28 @@ def push_all_to_ha(state):
             "icon": "mdi:pill",
         },
     )
+
+    current_alarms = {
+        "feed_overdue": bool(summary["feed_overdue"]),
+        "medicine_due": medicine_due,
+        "fever_alarm": bool(summary["fever_alarm"]),
+    }
+    for alarm_type, active in current_alarms.items():
+        if active and not _alarm_state[alarm_type]:
+            payload = {
+                "alarm_type": alarm_type,
+                "baby_name": summary["baby_name"],
+            }
+            if alarm_type == "feed_overdue":
+                payload["next_feed_in_min"] = summary["next_feed_in_min"]
+            elif alarm_type == "medicine_due" and nm:
+                payload["medicine_name"] = nm["name"]
+                payload["due_in_min"] = nm["due_in_min"]
+            elif alarm_type == "fever_alarm":
+                payload["temp_c"] = summary["latest_temp_c"]
+                payload["location"] = summary["latest_temp_loc"]
+            ha_fire_event("babyops_alarm", payload)
+        _alarm_state[alarm_type] = active
 
 
 def periodic_sync():
