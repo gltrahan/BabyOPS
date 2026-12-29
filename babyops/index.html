@@ -1388,7 +1388,7 @@ const lastFeed = getLastFeedEvent();
       const feedClockEl = document.getElementById('feed-countdown-clock');
       const feedStatusEl = document.getElementById('feed-countdown-status');
       const nurseryFeedEl = document.getElementById('nursery-feed-countdown');
-      const activeFeedStart = c.timers?.feed?.feedStartedAt || 0;
+      const activeFeedStart = c.timers?.feed?.running ? (c.timers.feed.feedStartedAt || 0) : 0;
       if (activeFeedStart) {
         const nextDue = activeFeedStart + c.feedIntervalMin * 60000;
         const diff = nextDue - now;
@@ -2245,7 +2245,7 @@ function switchTab(tab) {
 function startDualTimer(key, side) {
     const c = getChild();
     const t = c.timers[key];
-    if (key === 'feed' && !t.running && !t.feedStartedAt) {
+    if (key === 'feed' && !t.running) {
         t.feedStartedAt = Date.now();
       }
     t.running = true;
@@ -2320,7 +2320,7 @@ function renderAll() {
 const c = getChild();
     const lMin = Math.round(c.timers.feed.leftMs / 60000);
     const rMin = Math.round(c.timers.feed.rightMs / 60000);
-    c.timers.feed = { running: false, activeSide: null, leftMs: 0, rightMs: 0, lastTick: 0, feedStartedAt: c.timers.feed.feedStartedAt || 0 };
+    c.timers.feed = { running: false, activeSide: null, leftMs: 0, rightMs: 0, lastTick: 0, feedStartedAt: 0 };
     saveState();
 
       openEventModal('breastfeed', null, { leftMin: lMin || 1, rightMin: rMin });
