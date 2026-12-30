@@ -617,7 +617,7 @@
       events: [],
       growth: [],
       timers: {
-        feed: { running: false, activeSide: null, leftMs: 0, rightMs: 0, lastTick: 0, countdownRemainingMs: 0 },
+        feed: { running: false, activeSide: null, leftMs: 0, rightMs: 0, lastTick: 0, feedStartedAt: 0 },
           pump: { running: false, activeSide: null, leftMs: 0, rightMs: 0, lastTick: 0 },
           sleep: { running: false, startMs: 0 },
           tummy: { running: false, elapsedMs: 0, lastTick: 0 }
@@ -667,8 +667,8 @@
     if (typeof c.milkStock.storedMl !== 'number') c.milkStock.storedMl = Number(c.milkStock.totalMl || 0);
     c.milkStock.maxBagMl = 180;
     if (!Array.isArray(c.otherSupplies)) c.otherSupplies = [];
-    if (c.timers?.feed && typeof c.timers.feed.countdownRemainingMs !== 'number') {
-      c.timers.feed.countdownRemainingMs = 0;
+    if (c.timers?.feed && typeof c.timers.feed.feedStartedAt !== 'number') {
+      c.timers.feed.feedStartedAt = Number(c.timers.feed.feedStartedAt) || 0;
     }
     return c;
     }
@@ -685,8 +685,56 @@
       }
     }
 
+    function isModalOpen() {
+      const el = document.getElementById('modal-overlay');
+      return Boolean(el && !el.classList.contains('hidden'));
+    }
+
+    function hasRunningTimer() {
+      return (state.children || []).some(ch => {
+        const tm = ch.timers || {};
+        return Boolean(tm.feed?.running || tm.pump?.running || tm.sleep?.running || tm.tummy?.running);
+      });
+    }
+
+    function computeStateSig(s) {
+      return JSON.stringify({
+        aid: s.activeChildId,
+        handoff: s.handoffNote,
+        accent: s.accent,
+        dark: s.dark,
+        counts: (s.children || []).map(x => {
+          const tm = x.timers || {};
+          const latestEv = (x.events || []).reduce((m, e) => {
+            const t = e?.time || '';
+            return t > m ? t : m;
+          }, '');
+          return [
+            x.id,
+            x.feedIntervalMin || 180,
+            x.events?.length || 0,
+            latestEv,
+            x.growth?.length || 0,
+            x.diaperStock?.count ?? 0,
+            x.milkStock?.emptyBags ?? x.milkStock?.bags ?? 0,
+            x.milkStock?.storedMl ?? x.milkStock?.totalMl ?? 0,
+            x.otherSupplies?.length || 0,
+            JSON.stringify(x.diaperSizes || {}),
+            tm.feed?.running ? 1 : 0,
+            tm.feed?.feedStartedAt || 0,
+            tm.feed?.activeSide || '',
+            tm.pump?.running ? 1 : 0,
+            tm.sleep?.running ? 1 : 0,
+            tm.sleep?.startMs || 0,
+            tm.tummy?.running ? 1 : 0
+          ].join(':');
+        })
+      });
+    }
+
     function saveState() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      try { _lastServerSig = computeStateSig(state); } catch (e) {}
       try {
         const c = getChild();
         const haPayload = {
@@ -705,23 +753,21 @@
     }
 
     async function pullStateFromHA() {
+      if (isModalOpen() || hasRunningTimer()) return;
       try {
         const res = await fetch('api/state', { cache: 'no-store' });
         if (!res.ok) return;
         const remote = await res.json();
+        if (isModalOpen() || hasRunningTimer()) return;
         if (!remote || !Array.isArray(remote.children) || !remote.children.length) return;
-        const sig = JSON.stringify({
-          aid: remote.activeChildId,
-          handoff: remote.handoffNote,
-          counts: remote.children.map(x => `${x.id}:${x.events?.length||0}:${x.growth?.length||0}:${x.diaperStock?.count??0}:${x.milkStock?.bags??0}:${JSON.stringify(x.diaperSizes||{})}`)
-        });
+        const sig = computeStateSig(remote);
         if (sig === _lastServerSig) return;
         _lastServerSig = sig;
         state = { ...defaultState(), ...remote };
         autoPruneOldMonthEvents();
-    applyTheme();
-    tickTimers();
-    renderAll();
+        applyTheme();
+        tickTimers();
+        renderAll();
       } catch (e) {}
     }
 
@@ -1339,24 +1385,35 @@
       applyTileOrder();
     }
 
-    function getLastFeedEvent() {
-      const c = getChild();
+    function getLastFeedEvent(c = getChild()) {
       return c.events
         .filter(e => e.type === 'breastfeed' || e.type === 'bottle' || (e.type === 'pump' && e.storage === 'Fed immediately'))
         .sort((a, b) => new Date(b.time) - new Date(a.time))[0];
     }
 
+    function getFeedAnchor(c = getChild()) {
+      const lastFeed = getLastFeedEvent(c);
+      const lastFeedMs = lastFeed ? (new Date(lastFeed.time).getTime() || 0) : 0;
+      const feedStartedAt = Number(c.timers?.feed?.feedStartedAt || 0);
+      const isRunning = Boolean(c.timers?.feed?.running);
+      if (feedStartedAt > 0 && (feedStartedAt > lastFeedMs || (isRunning && feedStartedAt === lastFeedMs))) {
+        return { anchorMs: feedStartedAt, source: isRunning ? 'live' : 'timer', lastFeed };
+      }
+      if (lastFeed && lastFeedMs > 0) {
+        return { anchorMs: lastFeedMs, source: 'event', lastFeed };
+      }
+      return { anchorMs: 0, source: 'none', lastFeed: null };
+    }
+
     function tickTimers() {
       const now = Date.now();
       const c = getChild();
-if (c.timers.feed.running && c.timers.feed.activeSide) {
-      const dt = Math.max(0, now - (c.timers.feed.lastTick || now));
-      c.timers.feed.lastTick = now;
-      if (c.timers.feed.activeSide === 'L') c.timers.feed.leftMs += dt;
-      else c.timers.feed.rightMs += dt;
-      c.timers.feed.countdownRemainingMs = Math.max(0, (c.timers.feed.countdownRemainingMs || (c.feedIntervalMin * 60000)) - dt);
-      if (c.timers.feed.countdownRemainingMs === 0) c.timers.feed.running = false;
-    }
+      if (c.timers.feed.running && c.timers.feed.activeSide) {
+        const dt = Math.max(0, now - (c.timers.feed.lastTick || now));
+        c.timers.feed.lastTick = now;
+        if (c.timers.feed.activeSide === 'L') c.timers.feed.leftMs += dt;
+        else c.timers.feed.rightMs += dt;
+      }
       if (c.timers.pump.running && c.timers.pump.activeSide) {
         const dt = Math.max(0, now - (c.timers.pump.lastTick || now));
         c.timers.pump.lastTick = now;
@@ -1384,30 +1441,30 @@ if (c.timers.feed.running && c.timers.feed.activeSide) {
         }
       }
 
-const lastFeed = getLastFeedEvent();
       const feedClockEl = document.getElementById('feed-countdown-clock');
       const feedStatusEl = document.getElementById('feed-countdown-status');
       const nurseryFeedEl = document.getElementById('nursery-feed-countdown');
-      const activeFeedStart = c.timers?.feed?.running ? (c.timers.feed.feedStartedAt || 0) : 0;
-      if (activeFeedStart) {
-        const nextDue = activeFeedStart + c.feedIntervalMin * 60000;
+      const anchor = getFeedAnchor(c);
+      if (anchor.anchorMs > 0) {
+        const nextDue = anchor.anchorMs + c.feedIntervalMin * 60000;
         const diff = nextDue - now;
         const txt = fmtHHMMSS(diff);
         feedClockEl.textContent = txt;
         if (nurseryFeedEl) nurseryFeedEl.textContent = txt;
-        feedStatusEl.textContent = diff >= 0
-          ? `Feed in progress • started ${fmtAgo(now - activeFeedStart)}`
-          : `Feed in progress • overdue by ${fmtDurationShort(Math.abs(diff)/60000)}`;
-      } else if (lastFeed) {
-        const nextDue = new Date(lastFeed.time).getTime() + c.feedIntervalMin * 60000;
-        const diff = nextDue - now;
-        const txt = fmtHHMMSS(diff);
-        feedClockEl.textContent = txt;
-        if (nurseryFeedEl) nurseryFeedEl.textContent = txt;
-        const shortDetail = describeEvent(lastFeed);
-        feedStatusEl.textContent = diff >= 0
-          ? `Last feed ${fmtAgo(now - new Date(lastFeed.time).getTime())} • ${shortDetail}`
-          : `Overdue by ${fmtDurationShort(Math.abs(diff)/60000)}! Last feed ${fmtAgo(now - new Date(lastFeed.time).getTime())}`;
+        if (anchor.source === 'live') {
+          feedStatusEl.textContent = diff >= 0
+            ? `Feed in progress • started ${fmtAgo(now - anchor.anchorMs)}`
+            : `Feed in progress • overdue by ${fmtDurationShort(Math.abs(diff)/60000)}`;
+        } else if (anchor.source === 'timer') {
+          feedStatusEl.textContent = diff >= 0
+            ? `Feed started ${fmtAgo(now - anchor.anchorMs)} • timer stopped`
+            : `Overdue by ${fmtDurationShort(Math.abs(diff)/60000)}! Feed started ${fmtAgo(now - anchor.anchorMs)}`;
+        } else {
+          const shortDetail = describeEvent(anchor.lastFeed);
+          feedStatusEl.textContent = diff >= 0
+            ? `Last feed ${fmtAgo(now - anchor.anchorMs)} • ${shortDetail}`
+            : `Overdue by ${fmtDurationShort(Math.abs(diff)/60000)}! Last feed ${fmtAgo(now - anchor.anchorMs)}`;
+        }
       } else {
         feedClockEl.textContent = '--:--:--';
         if (nurseryFeedEl) nurseryFeedEl.textContent = '--:--:--';
@@ -1476,9 +1533,9 @@ const lastFeed = getLastFeedEvent();
 
       const now = Date.now();
       const rems = [];
-      const lf = getLastFeedEvent();
-      if (lf) {
-        const due = new Date(lf.time).getTime() + c.feedIntervalMin * 60000;
+      const feedAnchor = getFeedAnchor(c);
+      if (feedAnchor.anchorMs > 0) {
+        const due = feedAnchor.anchorMs + c.feedIntervalMin * 60000;
         const diffMin = Math.ceil((due - now) / 60000);
         rems.push(`<div class="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-slate-800 dark:text-emerald-100 font-bold">🍼 Next feed: ${due <= now ? 'Due now!' : `in ${fmtDurationShort(diffMin)}`}</div>`);
       }
@@ -1779,7 +1836,8 @@ const lastFeed = getLastFeedEvent();
     function openEventModal(type, editId = null, prefill = {}) {
       const c = getChild();
       const ev = editId ? c.events.find(e => e.id === editId) : null;
-      const dtVal = toLocalDatetimeInput(ev ? ev.time : Date.now());
+      const dtVal = toLocalDatetimeInput(ev ? ev.time : (prefill.time || Date.now()));
+      const timeLabel = (type === 'breastfeed' || type === 'bottle') ? 'Feed Start Date & Time' : 'Date & Time';
       let fields = '';
       if (type === 'breastfeed') {
         const lM = ev?.leftMin ?? prefill.leftMin ?? 10;
@@ -1918,7 +1976,7 @@ const lastFeed = getLastFeedEvent();
       }
 
       openModal(`${ev ? 'Edit' : 'Log'} ${eventIcon(type)} ${type.charAt(0).toUpperCase() + type.slice(1)}`, `
-        <label class="block text-xs font-bold">Date & Time
+        <label class="block text-xs font-bold">${timeLabel}
           <input id="ev-time" type="datetime-local" value="${dtVal}" class="mt-1 w-full rounded-xl px-3 py-2 bg-slate-100 dark:bg-slate-800" />
         </label>
         ${fields}
@@ -2038,12 +2096,23 @@ const deductChk = document.getElementById('ev-deduct-stock');
         }
 
         const prevMilk = { ...c.milkStock };
+        const prevFeedTimer = c.timers?.feed ? { ...c.timers.feed } : null;
         const prevCopy = ev ? { ...ev } : null;
         if (ev) {
           const idx = c.events.findIndex(x => x.id === ev.id);
           if (idx >= 0) c.events[idx] = obj;
         } else {
           c.events.push(obj);
+        }
+        const isFeedEvent = type === 'breastfeed' || type === 'bottle' || (type === 'pump' && obj.storage === 'Fed immediately');
+        if (isFeedEvent && c.timers?.feed) {
+          const evMs = new Date(obj.time).getTime() || 0;
+          const currentFeedStart = Number(c.timers.feed.feedStartedAt || 0);
+          if (prefill.fromFeedTimer && !c.timers.feed.running) {
+            c.timers.feed.feedStartedAt = 0;
+          } else if (!ev && !c.timers.feed.running && currentFeedStart > 0 && evMs >= currentFeedStart) {
+            c.timers.feed.feedStartedAt = 0;
+          }
         }
         saveState(); renderAll(); closeModal();
 
@@ -2056,6 +2125,7 @@ const deductChk = document.getElementById('ev-deduct-stock');
             if (deductedStock) c.diaperStock.count += 1;
             c.milkStock = prevMilk;
           }
+          if (prevFeedTimer) c.timers.feed = prevFeedTimer;
           saveState(); renderAll();
         });
       };
@@ -2242,17 +2312,25 @@ function switchTab(tab) {
       else if (action === 'diaper') { document.getElementById('nursery-overlay').classList.add('hidden'); openEventModal('diaper'); }
     }
 
-function startDualTimer(key, side) {
-    const c = getChild();
-    const t = c.timers[key];
-    if (key === 'feed' && !t.running) {
-        t.feedStartedAt = Date.now();
+    function startDualTimer(key, side) {
+      const c = getChild();
+      const t = c.timers[key];
+      const now = Date.now();
+      if (t.running && t.activeSide) {
+        const dt = Math.max(0, now - (t.lastTick || now));
+        if (t.activeSide === 'L') t.leftMs += dt;
+        else t.rightMs += dt;
       }
-    t.running = true;
+      if (key === 'feed' && !t.running) {
+        t.leftMs = 0;
+        t.rightMs = 0;
+        t.feedStartedAt = now;
+      }
+      t.running = true;
       t.activeSide = side;
-      t.lastTick = Date.now();
+      t.lastTick = now;
       saveState();
-      updateTimerDOM(Date.now());
+      updateTimerDOM(now);
     }
     function switchDualTimer(key) {
       const c = getChild();
@@ -2317,13 +2395,26 @@ function renderAll() {
     document.getElementById('feed-btn-r').addEventListener('click', () => startDualTimer('feed', 'R'));
     document.getElementById('feed-btn-switch').addEventListener('click', () => switchDualTimer('feed'));
     document.getElementById('feed-btn-log').addEventListener('click', () => {
-const c = getChild();
-    const lMin = Math.round(c.timers.feed.leftMs / 60000);
-    const rMin = Math.round(c.timers.feed.rightMs / 60000);
-    c.timers.feed = { running: false, activeSide: null, leftMs: 0, rightMs: 0, lastTick: 0, feedStartedAt: 0 };
-    saveState();
-
-      openEventModal('breastfeed', null, { leftMin: lMin || 1, rightMin: rMin });
+      const c = getChild();
+      const ft = c.timers.feed;
+      const now = Date.now();
+      if (ft.running && ft.activeSide) {
+        const dt = Math.max(0, now - (ft.lastTick || now));
+        if (ft.activeSide === 'L') ft.leftMs += dt;
+        else ft.rightMs += dt;
+      }
+      const startedAt = Number(ft.feedStartedAt || 0);
+      const lMin = Math.round(ft.leftMs / 60000);
+      const rMin = Math.round(ft.rightMs / 60000);
+      c.timers.feed = { running: false, activeSide: null, leftMs: 0, rightMs: 0, lastTick: 0, feedStartedAt: startedAt };
+      saveState();
+      updateTimerDOM(now);
+      openEventModal('breastfeed', null, {
+        leftMin: lMin || (rMin ? 0 : 1),
+        rightMin: rMin,
+        time: startedAt || now,
+        fromFeedTimer: true
+      });
     });
 
     document.getElementById('pump-btn-l').addEventListener('click', () => startDualTimer('pump', 'L'));

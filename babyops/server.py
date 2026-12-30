@@ -47,16 +47,39 @@ def load_state():
 
 
 def save_state(data):
-    os.makedirs(os.path.dirname(DATA_FILE), exist_ok=True)
-    with open(DATA_FILE, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
+    data_dir = os.path.dirname(os.path.abspath(DATA_FILE))
+    os.makedirs(data_dir, exist_ok=True)
+    tmp_path = f"{DATA_FILE}.tmp.{os.getpid()}.{threading.get_ident()}"
+    try:
+        with open(tmp_path, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp_path, DATA_FILE)
+    except Exception:
+        try:
+            if os.path.exists(tmp_path):
+                os.remove(tmp_path)
+        except OSError:
+            pass
+        raise
 
 
 def parse_iso_ms(val):
     if not val:
         return 0
+    if isinstance(val, (int, float)):
+        return int(val) if val > 0 else 0
     try:
-        s = val.replace("Z", "+00:00")
+        s = str(val).strip()
+        if not s:
+            return 0
+        try:
+            num = float(s)
+            return int(num) if num > 0 else 0
+        except ValueError:
+            pass
+        s = s.replace("Z", "+00:00")
         return int(datetime.fromisoformat(s).timestamp() * 1000)
     except Exception:
         return 0
@@ -69,8 +92,28 @@ def compute_summary(state):
     if not state:
         return {"ready": False}
 
-    events = sorted(state.get("events", []), key=lambda e: parse_iso_ms(e.get("time")), reverse=True)
-    interval_min = int(state.get("feedIntervalMin", 180))
+    active_child = None
+    children = state.get("children")
+    if isinstance(children, list) and children:
+        active_id = state.get("activeChildId")
+        active_child = next((c for c in children if isinstance(c, dict) and c.get("id") == active_id), children[0])
+        if not isinstance(active_child, dict):
+            active_child = None
+
+    raw_events = state.get("events")
+    if raw_events is None and active_child:
+        raw_events = active_child.get("events", [])
+    events = sorted(raw_events or [], key=lambda e: parse_iso_ms(e.get("time")), reverse=True)
+
+    raw_interval = state.get("feedIntervalMin")
+    if raw_interval is None and active_child:
+        raw_interval = active_child.get("feedIntervalMin", 180)
+    interval_min = int(raw_interval or 180)
+
+    timers = state.get("timers")
+    if timers is None and active_child:
+        timers = active_child.get("timers", {})
+    timers = timers or {}
 
     last_feed = next(
         (
@@ -81,10 +124,24 @@ def compute_summary(state):
         ),
         None,
     )
+    last_feed_ms = parse_iso_ms(last_feed.get("time")) if last_feed else 0
+
+    feed_timer = timers.get("feed") if isinstance(timers.get("feed"), dict) else {}
+    feed_started_ms = parse_iso_ms(feed_timer.get("feedStartedAt"))
+
+    anchor_feed_ms = 0
+    last_feed_time = last_feed.get("time") if last_feed else None
+    if feed_started_ms > 0 and feed_started_ms >= last_feed_ms:
+        anchor_feed_ms = feed_started_ms
+        if feed_started_ms > last_feed_ms:
+            last_feed_time = datetime.fromtimestamp(feed_started_ms / 1000, tz=timezone.utc).isoformat()
+    elif last_feed_ms > 0:
+        anchor_feed_ms = last_feed_ms
+
     next_feed_in_min = None
     feed_overdue = False
-    if last_feed:
-        due_ms = parse_iso_ms(last_feed.get("time")) + interval_min * 60000
+    if anchor_feed_ms > 0:
+        due_ms = anchor_feed_ms + interval_min * 60000
         next_feed_in_min = round((due_ms - now_ms) / 60000)
         feed_overdue = next_feed_in_min <= 0
 
@@ -109,15 +166,14 @@ def compute_summary(state):
         if next_med is None or mins < next_med["due_in_min"]:
             next_med = {"name": m.get("medName"), "due_in_min": mins}
 
-    timers = state.get("timers", {})
-    sleep_active = bool(timers.get("sleep", {}).get("running"))
+    sleep_active = bool((timers.get("sleep") or {}).get("running"))
 
     return {
         "ready": True,
-        "baby_name": state.get("babyName", "babyOPS"),
+        "baby_name": state.get("babyName") or (active_child.get("name") if active_child else None) or "babyOPS",
         "next_feed_in_min": next_feed_in_min,
         "feed_overdue": feed_overdue,
-        "last_feed_time": last_feed.get("time") if last_feed else None,
+        "last_feed_time": last_feed_time,
         "last_diaper": last_diaper.get("diaperType") if last_diaper else None,
         "last_diaper_time": last_diaper.get("time") if last_diaper else None,
         "last_sleep_quality": last_sleep.get("quality") if last_sleep else None,

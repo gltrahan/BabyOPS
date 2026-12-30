@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.3.4] - 2026-12-30
+
+### Added
+- **Home Assistant Alarm Events:** Fire `babyops_alarm` events on state transitions for `feed_overdue`, `medicine_due`, and `fever_alarm`.
+- **Legacy State Migration:** Automatically migrate `/data/baby_os_state.json` to `/data/babyops_state.json` on startup when the new state file does not yet exist.
+
+### Changed
+- **Version Bump:** Updated `config.yaml`, `<title>`, `defaultState().version`, and the Settings modal label to `1.3.4`.
+- **Dark Mode Default & Flash Prevention:** Defaulted theme state to dark mode and injected an early inline theme loader before styles render to prevent light-mode flash on load.
+- **Feed Countdown Single Source of Truth:** Anchored the Next Feed Countdown (Home card, Nursery Mode, Timeline reminders, and Home Assistant sensors) to `timers.feed.feedStartedAt` when newer than the latest logged feed start time, and removed the stale `countdownRemainingMs` decrement loop from `tickTimers()`.
+- **Feed Start Date & Time Modal:** Labeled the timestamp field `Feed Start Date & Time` for Breastfeed and Bottle feed modals, and pre-filled Breastfeed modals opened from the Feed tile `Log` button with `feedStartedAt` (keeping `feedStartedAt` anchored if the modal is cancelled).
+
+### Fixed
+- **Live Feed Timer Switching:** Preserved `feedStartedAt` when switching sides (`L` <-> `R` or Nursery Mode `Switch`) and flushed active-side elapsed time cleanly.
+- **Backdated Log Protection:** Prevented backdated historical Bottle/Breastfeed logs from overwriting a newer active `feedStartedAt` anchor.
+- **Multi-Device Home Assistant Sync:** Guarded `pullStateFromHA()` against overwriting state while a modal is open or a timer is running, and included `feedStartedAt`, timer `running` states, and latest event timestamps in the polling signature.
+- **Backend Summary Parity & Atomic Writes:** Updated `compute_summary()` in `server.py` to prefer newer `timers.feed.feedStartedAt` over `last_feed.time`, and made `save_state()` write atomically via temp file + `flush` + `os.fsync` + `os.replace`.
+
 # babyOPS v1.3.3 Changelog
 
 ## Added
@@ -46,22 +64,6 @@
 - **Renamed to babyOPS:** Updated the add-on name, slug (`babyops`), folder (`babyops/`), UI text, and backup filenames from Baby OS / `baby_os` to **babyOPS** / `babyops`.
 - **Feed Timer Display:** Changed the Feed Timer tile clock to count **up** (`MM:SS`) as elapsed time during an active feed instead of counting down from the feed interval.
 - **Next Feed Countdown:** Updated the top **Next Feed Countdown** card to start counting down from the **beginning** of the feed (`feedStartedAt`) rather than after the feed is logged.
-
-## [1.3.0] - 2026-12-27
-
-### Added
-- **Supplies Tab (`Supplies`):** New bottom-navigation tab after Health displaying multi-size diaper inventory (Newborn through Size 5) with quick `-1` / `+10` adjustments, default size badge, low-stock badges, and a Breast Milk Bags summary card.
-- **2-Column Home Stock Cards:** Added side-by-side **Diapers** and **Milk Bags** inventory cards on the Home tab with quick `+10` / `+5` restock buttons and low-stock alerts.
-- **Multi-Size Diaper Tracking:** Updated diaper stock modal and logging to track counts per diaper size while auto-deducting 1 from the selected default size on diaper log.
-- **Feed-Start Countdown Logic:** Added `feedStartedAt` tracking on the feed timer so the top **Next Feed Countdown** card immediately counts down from the beginning of a feed rather than after logging.
-
-### Changed
-- **Feed Timer Display:** Reverted the Feed Timer tile clock to count **up** (`MM:SS`) as elapsed time since the current feed started while the top countdown card tracks remaining time until the next feed.
-- **Navigation Bar:** Updated bottom navigation grid to 5 columns to fit `Home`, `Timeline`, `Growth`, `Health`, and `Supplies`.
-
-### Fixed
-- Removed stray formatting characters (` ``` ` / `''''`) from `index.html` after the Milk Bags card and end of file.
-- Kept existing `/data/baby_os_state.json` persistence, API endpoints, and `sensor.baby_os_*` / `binary_sensor.baby_os_*` entities unchanged.
 
 ## [1.3.0] - 2026-12-27
 
