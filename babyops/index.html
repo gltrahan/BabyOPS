@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>babyOPS v1.3.4 - Common Baby Operating Picture</title>
+  <title>babyOPS v1.3.5 - Common Baby Operating Picture</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='.9em' font-size='54'%3E%F0%9F%91%B6%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -102,6 +103,7 @@
         <p id="header-subtitle" class="text-[11px] text-slate-500 dark:text-slate-400 leading-tight mt-0.5">Set up child in Settings</p>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" id="header-stats-btn" title="Analytics & Stats" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-sm">📊</button>
         <button type="button" id="nursery-open-btn" title="Nursery Mode" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold flex items-center gap-1">
           <span>🚼</span><span class="hidden sm:inline text-xs">Nursery</span>
         </button>
@@ -317,19 +319,100 @@
 
     <!-- TIMELINE TAB -->
     <section id="tab-timeline" class="hidden space-y-3">
-      <div class="card-surface rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3.5 shadow-sm">
-        <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">🔔 Reminders</div>
-        <div id="reminders-list" class="space-y-2 text-xs"></div>
+      <!-- Timeline Sub-view Switcher -->
+      <div class="card-surface rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-1.5 shadow-sm grid grid-cols-3 gap-1.5">
+        <button type="button" id="tl-btn-log" onclick="setTimelineView('log')" class="py-1.5 rounded-xl text-xs font-extrabold accent-bg">🕒 Log</button>
+        <button type="button" id="tl-btn-analytics" onclick="setTimelineView('analytics')" class="py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">📊 Analytics</button>
+        <button type="button" id="tl-btn-archive" onclick="setTimelineView('archive')" class="py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">📦 Archive</button>
       </div>
-      <div class="card-surface rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3.5 shadow-sm">
-        <div class="flex items-center justify-between gap-2 mb-2">
-          <div>
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Logged Events</span>
-            <p class="text-[10px] text-slate-400">Non-health events auto-reset every month</p>
-          </div>
-          <button type="button" id="timeline-prune-btn" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold">Reset Prior Month</button>
+
+      <!-- LOG SUBVIEW -->
+      <div id="timeline-subview-log" class="space-y-3">
+        <div class="card-surface rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3.5 shadow-sm">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">🔔 Reminders</div>
+          <div id="reminders-list" class="space-y-2 text-xs"></div>
         </div>
-        <div id="timeline-events-list" class="space-y-2"></div>
+        <div class="card-surface rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3.5 shadow-sm">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Logged Events</span>
+              <p class="text-[10px] text-slate-400">Rolling 30-day history • Older events auto-archived</p>
+            </div>
+            <button type="button" onclick="setTimelineView('archive')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold">📦 Archive</button>
+          </div>
+          <div id="timeline-events-list" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- ANALYTICS SUBVIEW -->
+      <div id="timeline-subview-analytics" class="hidden space-y-3">
+        <div class="card-surface rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3.5 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-extrabold">📊 Data Analytics</h2>
+              <p id="analytics-range-subtitle" class="text-[11px] text-slate-500 dark:text-slate-400">Last 7 days</p>
+            </div>
+            <span id="analytics-archive-badge" class="hidden px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-[10px] font-bold text-slate-500 dark:text-slate-300"></span>
+          </div>
+          <div class="grid grid-cols-4 gap-1.5">
+            <button type="button" id="an-range-today" onclick="setAnalyticsRange('today')" class="py-1.5 rounded-xl text-[11px] font-bold bg-slate-100 dark:bg-slate-800">Today</button>
+            <button type="button" id="an-range-week" onclick="setAnalyticsRange('week')" class="py-1.5 rounded-xl text-[11px] font-bold accent-bg">7 Days</button>
+            <button type="button" id="an-range-30d" onclick="setAnalyticsRange('30d')" class="py-1.5 rounded-xl text-[11px] font-bold bg-slate-100 dark:bg-slate-800">30 Days</button>
+            <button type="button" id="an-range-all" onclick="setAnalyticsRange('all')" class="py-1.5 rounded-xl text-[11px] font-bold bg-slate-100 dark:bg-slate-800">All Time</button>
+          </div>
+        </div>
+
+        <div id="analytics-kpis" class="grid grid-cols-2 gap-2.5"></div>
+
+        <div class="card-surface rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3.5 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Daily Trend</span>
+            <span id="analytics-chart-caption" class="text-[11px] text-slate-500 dark:text-slate-400 tabular"></span>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" id="an-metric-diapers" onclick="setAnalyticsMetric('diapers')" class="px-2.5 py-1 rounded-full text-[11px] font-bold accent-bg">🧷 Diapers</button>
+            <button type="button" id="an-metric-feeds" onclick="setAnalyticsMetric('feeds')" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-slate-800">🍼 Feeds</button>
+            <button type="button" id="an-metric-bottleMl" onclick="setAnalyticsMetric('bottleMl')" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-slate-800">🥛 Bottle ml</button>
+            <button type="button" id="an-metric-sleepHrs" onclick="setAnalyticsMetric('sleepHrs')" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-slate-800">😴 Sleep hrs</button>
+            <button type="button" id="an-metric-pumpMl" onclick="setAnalyticsMetric('pumpMl')" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-slate-800">🧴 Pump ml</button>
+          </div>
+          <div id="analytics-chart-wrap" class="w-full overflow-hidden"></div>
+        </div>
+
+        <div id="analytics-activity-card" class="card-surface rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3.5 shadow-sm space-y-1.5"></div>
+      </div>
+
+      <!-- ARCHIVE SUBVIEW -->
+      <div id="timeline-subview-archive" class="hidden space-y-3">
+        <div class="card-surface rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3.5 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-extrabold">📦 Full Event Archive</h2>
+              <p id="archive-summary-text" class="text-[11px] text-slate-500 dark:text-slate-400">Events older than 30 days are saved permanently on the server</p>
+            </div>
+            <button type="button" onclick="refreshArchiveView()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold">↻ Refresh</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="downloadFullArchive('json')" class="py-2 rounded-xl bg-sky-100 dark:bg-sky-900/50 text-sky-800 dark:text-sky-100 text-xs font-bold">⬇ Full Archive JSON</button>
+            <button type="button" onclick="downloadFullArchive('csv')" class="py-2 rounded-xl bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-100 text-xs font-bold">⬇ Full Archive CSV</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="archive-type-filter" onchange="renderArchiveList()" class="flex-1 rounded-xl px-3 py-1.5 text-xs font-bold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <option value="all">All Event Types</option>
+              <option value="diaper">🧷 Diapers</option>
+              <option value="breastfeed">🤱 Breastfeeds</option>
+              <option value="bottle">🍼 Bottle Feeds</option>
+              <option value="pump">🧴 Pumping</option>
+              <option value="sleep">😴 Sleep</option>
+              <option value="bath">🛁 Bath</option>
+              <option value="solids">🥣 Solids</option>
+              <option value="tummy">🐢 Tummy Time</option>
+              <option value="spitup">🤮 Spit-up</option>
+              <option value="mood">😭 Mood</option>
+            </select>
+          </div>
+          <div id="archive-events-list" class="space-y-2"></div>
+        </div>
       </div>
     </section>
 
@@ -607,35 +690,37 @@
         sex,
         birthDate: new Date().toISOString().slice(0, 10),
         feedIntervalMin: 180,
-        lastPrunedMonth: currentMonthKey(),
-      diaperStock: { count: 0, size: 'Newborn', lowAlert: 20 },
-      diaperSizes: { Newborn: 0, 'Size 1': 0, 'Size 2': 0, 'Size 3': 0, 'Size 4': 0 },
-      milkStock: { bags: 0, totalMl: 0, emptyBags: 0, storedBags: 0, storedMl: 0, maxBagMl: 180, avgBagMl: 150, lowAlert: 10 },
-      otherSupplies: [],
-      scheduleDone: {},
-      scheduleDetails: {},
-      events: [],
-      growth: [],
-      timers: {
-        feed: { running: false, activeSide: null, leftMs: 0, rightMs: 0, lastTick: 0, feedStartedAt: 0 },
-          pump: { running: false, activeSide: null, leftMs: 0, rightMs: 0, lastTick: 0 },
-          sleep: { running: false, startMs: 0 },
-          tummy: { running: false, elapsedMs: 0, lastTick: 0 }
+        diaperStock: { count: 0, size: 'Newborn', lowAlert: 20 },
+        diaperSizes: { Newborn: 0, 'Size 1': 0, 'Size 2': 0, 'Size 3': 0, 'Size 4': 0 },
+        diaperStockUpdatedAt: 0,
+        milkStock: { bags: 0, totalMl: 0, emptyBags: 0, storedBags: 0, storedMl: 0, maxBagMl: 180, avgBagMl: 150, lowAlert: 10 },
+        milkStockUpdatedAt: 0,
+        otherSupplies: [],
+        scheduleDone: {},
+        scheduleDetails: {},
+        events: [],
+        growth: [],
+        deletedEventIds: {},
+        deletedGrowthIds: {},
+        deletedSupplyIds: {},
+        deletedScheduleIds: {},
+        timers: {
+          feed: { running: false, activeSide: null, leftMs: 0, rightMs: 0, lastTick: 0, feedStartedAt: 0, updatedAt: 0 },
+          pump: { running: false, activeSide: null, leftMs: 0, rightMs: 0, lastTick: 0, updatedAt: 0 },
+          sleep: { running: false, startMs: 0, updatedAt: 0 },
+          tummy: { running: false, elapsedMs: 0, lastTick: 0, updatedAt: 0 }
         }
       };
-    }
-
-    function currentMonthKey() {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
     }
 
     function defaultState() {
       const c = createBlankChild('child_1', 'Baby 1', 'girl');
       return {
-        version: '1.3.4',
+        version: '1.3.5',
+        serverRev: 0,
         activeChildId: c.id,
         children: [c],
+        deletedChildIds: {},
         handoffNote: '',
         accent: 'sage',
         dark: true,
@@ -650,27 +735,44 @@
     let editLayoutMode = false;
     let _lastServerSig = '';
     let _undoCallback = null;
+    let _syncGen = 0;
+    let _saveInFlight = false;
+    let _saveQueued = false;
+    let _pendingReplaceAll = false;
+    let _hasUnsyncedLocalChanges = false;
+    let _timelineView = 'log';
+    let _analyticsRange = 'week';
+    let _analyticsMetric = 'diapers';
+    let _archiveCache = {};
 
     function getChild() {
       let c = state.children.find(x => x.id === state.activeChildId);
       if (!c) { c = state.children[0] || createBlankChild('child_1'); if (!state.children.length) state.children.push(c); state.activeChildId = c.id; }
       if (!c.diaperStock) c.diaperStock = { count: 0, size: 'Newborn', lowAlert: 20 };
-    if (!c.diaperSizes || typeof c.diaperSizes !== 'object') {
-      c.diaperSizes = { Newborn: 0, 'Size 1': 0, 'Size 2': 0, 'Size 3': 0, 'Size 4': 0 };
-    }
-    if (c.diaperStock.size && !(c.diaperStock.size in c.diaperSizes)) {
-      c.diaperSizes[c.diaperStock.size] = c.diaperStock.count || 0;
-    }
-    if (!c.milkStock) c.milkStock = { bags: 0, totalMl: 0, emptyBags: 0, storedBags: 0, storedMl: 0, maxBagMl: 180, avgBagMl: 150, lowAlert: 10 };
-    if (typeof c.milkStock.emptyBags !== 'number') c.milkStock.emptyBags = 0;
-    if (typeof c.milkStock.storedBags !== 'number') c.milkStock.storedBags = Number(c.milkStock.bags || 0);
-    if (typeof c.milkStock.storedMl !== 'number') c.milkStock.storedMl = Number(c.milkStock.totalMl || 0);
-    c.milkStock.maxBagMl = 180;
-    if (!Array.isArray(c.otherSupplies)) c.otherSupplies = [];
-    if (c.timers?.feed && typeof c.timers.feed.feedStartedAt !== 'number') {
-      c.timers.feed.feedStartedAt = Number(c.timers.feed.feedStartedAt) || 0;
-    }
-    return c;
+      if (!c.diaperSizes || typeof c.diaperSizes !== 'object') {
+        c.diaperSizes = { Newborn: 0, 'Size 1': 0, 'Size 2': 0, 'Size 3': 0, 'Size 4': 0 };
+      }
+      if (c.diaperStock.size && !(c.diaperStock.size in c.diaperSizes)) {
+        c.diaperSizes[c.diaperStock.size] = c.diaperStock.count || 0;
+      }
+      if (!c.milkStock) c.milkStock = { bags: 0, totalMl: 0, emptyBags: 0, storedBags: 0, storedMl: 0, maxBagMl: 180, avgBagMl: 150, lowAlert: 10 };
+      if (typeof c.milkStock.emptyBags !== 'number') c.milkStock.emptyBags = 0;
+      if (typeof c.milkStock.storedBags !== 'number') c.milkStock.storedBags = Number(c.milkStock.bags || 0);
+      if (typeof c.milkStock.storedMl !== 'number') c.milkStock.storedMl = Number(c.milkStock.totalMl || 0);
+      c.milkStock.maxBagMl = 180;
+      if (!Array.isArray(c.otherSupplies)) c.otherSupplies = [];
+      if (!Array.isArray(c.events)) c.events = [];
+      if (!Array.isArray(c.growth)) c.growth = [];
+      if (!c.scheduleDone || typeof c.scheduleDone !== 'object') c.scheduleDone = {};
+      if (!c.scheduleDetails || typeof c.scheduleDetails !== 'object') c.scheduleDetails = {};
+      if (!c.deletedEventIds || typeof c.deletedEventIds !== 'object') c.deletedEventIds = {};
+      if (!c.deletedGrowthIds || typeof c.deletedGrowthIds !== 'object') c.deletedGrowthIds = {};
+      if (!c.deletedSupplyIds || typeof c.deletedSupplyIds !== 'object') c.deletedSupplyIds = {};
+      if (!c.deletedScheduleIds || typeof c.deletedScheduleIds !== 'object') c.deletedScheduleIds = {};
+      if (c.timers?.feed && typeof c.timers.feed.feedStartedAt !== 'number') {
+        c.timers.feed.feedStartedAt = Number(c.timers.feed.feedStartedAt) || 0;
+      }
+      return c;
     }
 
     function loadState() {
@@ -699,6 +801,7 @@
 
     function computeStateSig(s) {
       return JSON.stringify({
+        rev: s.serverRev || 0,
         aid: s.activeChildId,
         handoff: s.handoffNote,
         accent: s.accent,
@@ -706,7 +809,7 @@
         counts: (s.children || []).map(x => {
           const tm = x.timers || {};
           const latestEv = (x.events || []).reduce((m, e) => {
-            const t = e?.time || '';
+            const t = `${e?.time || ''}|${e?.id || ''}|${e?.updatedAt || 0}`;
             return t > m ? t : m;
           }, '');
           return [
@@ -715,6 +818,7 @@
             x.events?.length || 0,
             latestEv,
             x.growth?.length || 0,
+            x.diaperStock?.size || '',
             x.diaperStock?.count ?? 0,
             x.milkStock?.emptyBags ?? x.milkStock?.bags ?? 0,
             x.milkStock?.storedMl ?? x.milkStock?.totalMl ?? 0,
@@ -732,62 +836,100 @@
       });
     }
 
-    function saveState() {
+    function saveState(opts = {}) {
+      _syncGen += 1;
+      _hasUnsyncedLocalChanges = true;
+      if (opts && opts.replaceAll) _pendingReplaceAll = true;
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
       try { _lastServerSig = computeStateSig(state); } catch (e) {}
+      _saveQueued = true;
+      _flushSaveQueue();
+    }
+
+    async function _flushSaveQueue() {
+      if (_saveInFlight || !_saveQueued) return;
+      _saveInFlight = true;
       try {
-        const c = getChild();
-        const haPayload = {
-          ...state,
-          babyName: c.name,
-          feedIntervalMin: c.feedIntervalMin,
-          events: c.events,
-          timers: c.timers
-        };
-        fetch('api/state', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(haPayload)
-        }).catch(() => {});
-      } catch (e) {}
+        while (_saveQueued) {
+          _saveQueued = false;
+          const sentGen = _syncGen;
+          const replaceAll = _pendingReplaceAll;
+          _pendingReplaceAll = false;
+          const c = getChild();
+          const haPayload = {
+            ...state,
+            babyName: c.name,
+            feedIntervalMin: c.feedIntervalMin,
+            events: c.events,
+            timers: c.timers,
+            ...(replaceAll ? { _replaceAll: true } : {})
+          };
+          const res = await fetch('api/state', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(haPayload)
+          });
+          if (!res.ok) {
+            _hasUnsyncedLocalChanges = true;
+            if (replaceAll) _pendingReplaceAll = true;
+            break;
+          }
+          let body = null;
+          try { body = await res.json(); } catch (e) {}
+          if (_syncGen === sentGen) {
+            _hasUnsyncedLocalChanges = false;
+            if (body && body.state && Array.isArray(body.state.children) && body.state.children.length) {
+              const mergedSig = computeStateSig(body.state);
+              const changed = mergedSig !== _lastServerSig;
+              state = { ...defaultState(), ...body.state };
+              _lastServerSig = mergedSig;
+              try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+              if (changed && !isModalOpen()) {
+                applyTheme();
+                tickTimers();
+                renderAll();
+              }
+            }
+          } else {
+            _saveQueued = true;
+          }
+        }
+      } catch (e) {
+        _hasUnsyncedLocalChanges = true;
+      } finally {
+        _saveInFlight = false;
+      }
     }
 
     async function pullStateFromHA() {
-      if (isModalOpen() || hasRunningTimer()) return;
+      if (_hasUnsyncedLocalChanges) {
+        _saveQueued = true;
+        _flushSaveQueue();
+        return;
+      }
+      if (isModalOpen() || hasRunningTimer() || _saveInFlight) return;
+      const genAtStart = _syncGen;
       try {
         const res = await fetch('api/state', { cache: 'no-store' });
         if (!res.ok) return;
         const remote = await res.json();
+        if (genAtStart !== _syncGen || _saveInFlight || _hasUnsyncedLocalChanges) return;
         if (isModalOpen() || hasRunningTimer()) return;
         if (!remote || !Array.isArray(remote.children) || !remote.children.length) return;
         const sig = computeStateSig(remote);
         if (sig === _lastServerSig) return;
         _lastServerSig = sig;
         state = { ...defaultState(), ...remote };
-        autoPruneOldMonthEvents();
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
         applyTheme();
         tickTimers();
         renderAll();
       } catch (e) {}
     }
 
-    function autoPruneOldMonthEvents(force = false) {
-      const mk = currentMonthKey();
-      let removed = 0;
-      state.children.forEach(c => {
-        if (!force && c.lastPrunedMonth === mk) return;
-        const before = c.events.length;
-        c.events = c.events.filter(ev => {
-          if (HEALTH_EVENT_TYPES.has(ev.type)) return true;
-          const d = new Date(ev.time);
-          const evKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-          return evKey >= mk;
-        });
-        removed += (before - c.events.length);
-        c.lastPrunedMonth = mk;
-      });
-      if (removed > 0) saveState();
-      return removed;
+    function autoPruneOldMonthEvents() {
+      // Deprecated in v1.3.5: rolling 30-day archiving is handled safely on the server.
+      return 0;
     }
 
     // Toast with optional 5-second Undo (#3)
@@ -897,11 +1039,12 @@
   function renderDiaperStock() {
     const c = getChild();
     const ds = c.diaperStock || { count: 0, size: 'Newborn', lowAlert: 20 };
-    const totalDiapers = Object.values(c.diaperSizes || {}).reduce((a, b) => a + Number(b || 0), 0);
-    const count = Object.keys(c.diaperSizes || {}).length ? totalDiapers : (ds.count || 0);
+    const activeSize = ds.size || 'Newborn';
+    const hasSizes = c.diaperSizes && typeof c.diaperSizes === 'object' && (activeSize in c.diaperSizes);
+    const count = hasSizes ? Number(c.diaperSizes[activeSize] || 0) : Number(ds.count || 0);
     const txtEl = document.getElementById('diaper-stock-text');
     const badgeEl = document.getElementById('diaper-stock-low-badge');
-    if (txtEl) txtEl.textContent = `${count} left${ds.size ? ` • ${ds.size}` : ''}`;
+    if (txtEl) txtEl.textContent = `${count} left • ${activeSize}`;
     if (badgeEl) badgeEl.classList.toggle('hidden', count > Number(ds.lowAlert ?? 20));
   }
 
@@ -912,11 +1055,13 @@
     const prevCount = c.diaperStock.count;
     c.diaperSizes[size] = Math.max(0, Number(c.diaperSizes[size] || 0) + delta);
     c.diaperStock.count = Object.values(c.diaperSizes).reduce((a, b) => a + Number(b || 0), 0);
+    c.diaperStockUpdatedAt = Date.now();
     saveState();
     renderAll();
-    toast(`Diaper stock (${size}): ${c.diaperStock.count} (${delta >= 0 ? '+' : ''}${delta})`, () => {
+    toast(`${size} diapers: ${c.diaperSizes[size]} (${delta >= 0 ? '+' : ''}${delta})`, () => {
       c.diaperSizes = prevMap;
       c.diaperStock.count = prevCount;
+      c.diaperStockUpdatedAt = Date.now();
       saveState();
       renderAll();
     });
@@ -966,6 +1111,7 @@
         size: active,
         lowAlert: Math.max(0, Number(document.getElementById('ds-low').value || 0))
       };
+      c.diaperStockUpdatedAt = Date.now();
       saveState(); renderAll(); closeModal(); toast('Diaper stock updated');
     };
   }
@@ -1003,8 +1149,9 @@
     const prev = { ...ms };
     ms.emptyBags = Math.max(0, Number(ms.emptyBags || 0) + delta);
     syncMilkTotals(ms);
+    c.milkStockUpdatedAt = Date.now();
     saveState(); renderAll();
-    toast(`Empty bags: ${ms.emptyBags}`, () => { c.milkStock = prev; saveState(); renderAll(); });
+    toast(`Empty bags: ${ms.emptyBags}`, () => { c.milkStock = prev; c.milkStockUpdatedAt = Date.now(); saveState(); renderAll(); });
   }
 
   function adjustMilkStock(deltaBags) {
@@ -1024,8 +1171,9 @@
       ms.storedMl = Math.max(0, (ms.storedMl || 0) - rem * avgPerStored);
     }
     syncMilkTotals(ms);
+    c.milkStockUpdatedAt = Date.now();
     saveState(); renderAll();
-    toast(`Stored bags: ${ms.storedBags} (${ms.storedMl} ml)`, () => { c.milkStock = prev; saveState(); renderAll(); });
+    toast(`Stored bags: ${ms.storedBags} (${ms.storedMl} ml)`, () => { c.milkStock = prev; c.milkStockUpdatedAt = Date.now(); saveState(); renderAll(); });
   }
 
   function openMilkStockModal() {
@@ -1062,6 +1210,7 @@
         lowAlert: Math.max(0, Number(document.getElementById('ms-low').value || 0)),
         lowBankMl: Math.max(0, Number(document.getElementById('ms-low-ml').value || 0))
       };
+      c.milkStockUpdatedAt = Date.now();
       saveState(); renderAll(); closeModal(); toast('Milk bank updated');
     };
   }
@@ -1107,11 +1256,13 @@
     const prevCount = c.diaperStock.count;
     c.diaperSizes[size] = Math.max(0, Number(c.diaperSizes[size] || 0) + delta);
     c.diaperStock.count = Object.values(c.diaperSizes).reduce((a, b) => a + Number(b || 0), 0);
+    c.diaperStockUpdatedAt = Date.now();
     saveState();
     renderAll();
     toast(`${size}: ${c.diaperSizes[size]}`, () => {
       c.diaperSizes = prevMap;
       c.diaperStock.count = prevCount;
+      c.diaperStockUpdatedAt = Date.now();
       saveState();
       renderAll();
     });
@@ -1151,10 +1302,12 @@
     if (!item) return;
     const prevQty = Number(item.qty || 0);
     item.qty = Math.max(0, prevQty + delta);
+    item.updatedAt = Date.now();
     saveState();
     renderOtherSupplies();
     toast(`${item.name}: ${item.qty} ${item.unit || 'pcs'}`, () => {
       item.qty = prevQty;
+      item.updatedAt = Date.now();
       saveState();
       renderOtherSupplies();
     });
@@ -1181,10 +1334,11 @@
       const qty = Math.max(0, Number(document.getElementById('os-qty').value || 0));
       const unit = document.getElementById('os-unit').value.trim() || 'pcs';
       const lowAlert = Math.max(0, Number(document.getElementById('os-low').value || 0));
+      const now = Date.now();
       if (item) {
-        item.name = name; item.qty = qty; item.unit = unit; item.lowAlert = lowAlert;
+        item.name = name; item.qty = qty; item.unit = unit; item.lowAlert = lowAlert; item.updatedAt = now;
       } else {
-        c.otherSupplies.push({ id: 'sup_' + Date.now(), name, qty, unit, lowAlert });
+        c.otherSupplies.push({ id: 'sup_' + now, name, qty, unit, lowAlert, updatedAt: now });
       }
       saveState(); renderOtherSupplies(); closeModal(); toast('Supply item saved');
     };
@@ -1192,9 +1346,125 @@
     if (del && item) {
       del.onclick = () => {
         c.otherSupplies = c.otherSupplies.filter(x => x.id !== item.id);
+        c.deletedSupplyIds[item.id] = Date.now();
         saveState(); renderOtherSupplies(); closeModal(); toast('Supply item deleted');
       };
     }
+  }
+
+  function isMobileDevice() {
+    const coarse = Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+    return /Android|iPhone|iPad|iPod|Home Assistant/i.test(navigator.userAgent || '')
+      || coarse
+      || window.innerWidth <= 640
+      || (navigator.maxTouchPoints > 1 && window.innerWidth <= 1024);
+  }
+
+  function triggerBlobDownload(filename, blob) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.rel = 'noopener';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      if (a.parentNode) a.parentNode.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 60000);
+  }
+
+  function openMobileExportSheet({ filename, content, mimeType, directUrl = '', title = 'Export Ready' }) {
+    const blob = new Blob([content], { type: mimeType });
+    const file = typeof File === 'function' ? new File([blob], filename, { type: mimeType }) : null;
+    const canShareFile = Boolean(file && navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] })));
+    const sizeKb = (blob.size / 1024).toFixed(1);
+    const preview = content.length > 4000
+      ? content.slice(0, 4000) + '\n... (preview truncated; Share / Download / Copy uses full data)'
+      : content;
+
+    openModal(title, `
+      <div class="text-xs text-slate-600 dark:text-slate-300 space-y-0.5">
+        <div class="font-bold truncate">${filename.replace(/</g, '&lt;')}</div>
+        <div class="text-[11px] text-slate-500 dark:text-slate-400">${sizeKb} KB • Tap an option below to save</div>
+      </div>
+      <div class="space-y-2">
+        ${canShareFile ? `<button type="button" id="exp-share-btn" class="w-full py-2.5 rounded-xl accent-bg font-bold text-xs">📤 Share / Save to Files</button>` : ''}
+        <button type="button" id="exp-dl-btn" class="w-full py-2.5 rounded-xl ${canShareFile ? 'bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700' : 'accent-bg'} font-bold text-xs">⬇ Download File</button>
+        <button type="button" id="exp-copy-btn" class="w-full py-2.5 rounded-xl bg-sky-100 dark:bg-sky-900/50 text-sky-800 dark:text-sky-100 font-bold text-xs">📋 Copy Full Data to Clipboard</button>
+        ${directUrl ? `<a id="exp-open-link" href="${directUrl}" target="_blank" rel="noopener" class="block w-full text-center py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold text-xs">🌐 Open Direct Link in Browser</a>` : ''}
+      </div>
+      <details class="pt-1">
+        <summary class="text-[11px] font-bold text-slate-500 dark:text-slate-400 cursor-pointer">Preview / Select Text</summary>
+        <textarea id="exp-raw-text" readonly rows="6" class="mt-1.5 w-full rounded-xl p-2 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-mono"></textarea>
+      </details>
+    `);
+    const ta = document.getElementById('exp-raw-text');
+    if (ta) ta.value = preview;
+
+    const shareBtn = document.getElementById('exp-share-btn');
+    if (shareBtn && file) {
+      shareBtn.onclick = async () => {
+        try {
+          await navigator.share({ files: [file], title: filename });
+          toast('Export shared / saved!');
+        } catch (err) {
+          if (err && err.name !== 'AbortError') {
+            triggerBlobDownload(filename, blob);
+            toast('Tried direct download — or tap Copy');
+          }
+        }
+      };
+    }
+    document.getElementById('exp-dl-btn').onclick = () => {
+      triggerBlobDownload(filename, blob);
+      toast(`Downloading ${filename}...`);
+    };
+    document.getElementById('exp-copy-btn').onclick = async () => {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(content);
+          toast('Copied full data to clipboard!');
+          return;
+        }
+      } catch (e) {}
+      try {
+        const tmp = document.createElement('textarea');
+        tmp.value = content;
+        tmp.style.position = 'fixed';
+        tmp.style.opacity = '0';
+        document.body.appendChild(tmp);
+        tmp.focus();
+        tmp.select();
+        document.execCommand('copy');
+        document.body.removeChild(tmp);
+        toast('Copied full data to clipboard!');
+      } catch (e) {
+        toast('Open Preview below to select & copy');
+      }
+    };
+  }
+
+  async function saveOrShareExport({ filename, content, mimeType, directUrl = '', title = 'Export Ready', hadAsyncBefore = false }) {
+    const blob = new Blob([content], { type: mimeType });
+    if (isMobileDevice()) {
+      const file = typeof File === 'function' ? new File([blob], filename, { type: mimeType }) : null;
+      const canShareFile = Boolean(file && navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] })));
+      if (canShareFile && !hadAsyncBefore) {
+        try {
+          await navigator.share({ files: [file], title: filename });
+          toast('Export shared / saved!');
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      openMobileExportSheet({ filename, content, mimeType, directUrl, title });
+      return;
+    }
+    triggerBlobDownload(filename, blob);
+    toast(`${filename} downloaded!`);
   }
 
   function exportSuppliesJSON() {
@@ -1207,14 +1477,12 @@
       milkStock: c.milkStock,
       otherSupplies: c.otherSupplies || []
     };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `babyops-supplies-${c.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${new Date().toISOString().slice(0,10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-    toast('Supplies exported');
+    saveOrShareExport({
+      filename: `babyops-supplies-${c.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${new Date().toISOString().slice(0,10)}.json`,
+      content: JSON.stringify(payload, null, 2),
+      mimeType: 'application/json',
+      title: 'Supplies Backup Export'
+    });
   }
 
   function importSuppliesJSON(input) {
@@ -1285,14 +1553,12 @@
         });
 
       const csv = rows.map(r => r.map(esc).join(',')).join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `babyops-pediatric-${c.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${new Date().toISOString().slice(0,10)}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-      toast('Pediatric CSV downloaded!');
+      saveOrShareExport({
+        filename: `babyops-pediatric-${c.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${new Date().toISOString().slice(0,10)}.csv`,
+        content: csv,
+        mimeType: 'text/csv;charset=utf-8;',
+        title: 'Pediatrician CSV Export'
+      });
     }
 
     function normalizeMilkLabel(v) {
@@ -1548,6 +1814,431 @@
         rems.unshift(`<div class="p-2.5 rounded-xl bg-rose-100 dark:bg-rose-950/60 border border-rose-300 dark:border-rose-800 text-rose-800 dark:text-rose-100 font-bold">🚨 Fever Alarm: ${latestTemp.tempC}°C (${latestTemp.tempLoc || 'Armpit'}) • ${fmtAgo(now - new Date(latestTemp.time).getTime())}</div>`);
       }
       document.getElementById('reminders-list').innerHTML = rems.join('') || '<p class="text-xs text-slate-500">All caught up!</p>';
+      if (_timelineView === 'analytics') renderAnalytics();
+      if (_timelineView === 'archive') renderArchiveList();
+    }
+
+    function setTimelineView(view) {
+      _timelineView = ['log', 'analytics', 'archive'].includes(view) ? view : 'log';
+      ['log', 'analytics', 'archive'].forEach(v => {
+        const panel = document.getElementById(`timeline-subview-${v}`);
+        const btn = document.getElementById(`tl-btn-${v}`);
+        if (panel) panel.classList.toggle('hidden', v !== _timelineView);
+        if (btn) {
+          btn.className = `py-1.5 rounded-xl text-xs font-extrabold ${v === _timelineView ? 'accent-bg' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}`;
+        }
+      });
+      if (_timelineView === 'analytics') {
+        renderAnalytics();
+        if (_analyticsRange === 'all') {
+          const c = getChild();
+          fetchArchiveForChild(c.id).then(() => renderAnalytics());
+        }
+      } else if (_timelineView === 'archive') {
+        refreshArchiveView();
+      }
+    }
+
+    function openAnalyticsTab() {
+      switchTab('timeline');
+      setTimelineView('analytics');
+    }
+
+    function setAnalyticsRange(range) {
+      _analyticsRange = range;
+      renderAnalytics();
+      if (range === 'all') {
+        const c = getChild();
+        fetchArchiveForChild(c.id).then(() => renderAnalytics());
+      }
+    }
+
+    function setAnalyticsMetric(metric) {
+      _analyticsMetric = metric;
+      renderAnalytics();
+    }
+
+    async function fetchArchiveForChild(childId, force = false) {
+      if (!childId) return [];
+      if (!force && Array.isArray(_archiveCache[childId])) return _archiveCache[childId];
+      try {
+        const res = await fetch(`api/archive?child_id=${encodeURIComponent(childId)}`, { cache: 'no-store' });
+        if (!res.ok) return _archiveCache[childId] || [];
+        const data = await res.json();
+        const evs = Array.isArray(data.events) ? data.events : [];
+        _archiveCache[childId] = evs;
+        return evs;
+      } catch (e) {
+        return _archiveCache[childId] || [];
+      }
+    }
+
+    function getCombinedEventsForChild(c, includeArchive = false) {
+      const byId = new Map();
+      if (includeArchive && Array.isArray(_archiveCache[c.id])) {
+        _archiveCache[c.id].forEach(ev => {
+          if (ev && ev.id) byId.set(String(ev.id), ev);
+        });
+      }
+      (c.events || []).forEach(ev => {
+        if (ev && ev.id) byId.set(String(ev.id), ev);
+      });
+      return Array.from(byId.values()).sort((a, b) => new Date(b.time) - new Date(a.time));
+    }
+
+    function localDayKey(d) {
+      const dt = d instanceof Date ? d : new Date(d);
+      if (Number.isNaN(dt.getTime())) return '';
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    }
+
+    function renderAnalytics() {
+      const kpiWrap = document.getElementById('analytics-kpis');
+      const chartWrap = document.getElementById('analytics-chart-wrap');
+      const actWrap = document.getElementById('analytics-activity-card');
+      if (!kpiWrap || !chartWrap || !actWrap) return;
+
+      const c = getChild();
+      const range = _analyticsRange || 'week';
+      const metric = _analyticsMetric || 'diapers';
+
+      ['today', 'week', '30d', 'all'].forEach(r => {
+        const b = document.getElementById(`an-range-${r}`);
+        if (b) b.className = `py-1.5 rounded-xl text-[11px] font-bold ${r === range ? 'accent-bg' : 'bg-slate-100 dark:bg-slate-800'}`;
+      });
+      ['diapers', 'feeds', 'bottleMl', 'sleepHrs', 'pumpMl'].forEach(m => {
+        const b = document.getElementById(`an-metric-${m}`);
+        if (b) b.className = `px-2.5 py-1 rounded-full text-[11px] font-bold ${m === metric ? 'accent-bg' : 'bg-slate-100 dark:bg-slate-800'}`;
+      });
+
+      const includeArchive = range === 'all';
+      const allEvents = getCombinedEventsForChild(c, includeArchive);
+      const archCount = Array.isArray(_archiveCache[c.id]) ? _archiveCache[c.id].length : 0;
+      const archBadge = document.getElementById('analytics-archive-badge');
+      if (archBadge) {
+        if (includeArchive && archCount > 0) {
+          archBadge.textContent = `+${archCount} archived`;
+          archBadge.classList.remove('hidden');
+        } else {
+          archBadge.classList.add('hidden');
+        }
+      }
+
+      const now = new Date();
+      const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      let startMs = 0;
+      let dayCount = 1;
+      let phrase = 'today';
+      let rangeTitle = 'Today';
+
+      if (range === 'today') {
+        startMs = startOfToday;
+        dayCount = 1;
+        phrase = 'today';
+        rangeTitle = 'Today';
+      } else if (range === 'week') {
+        startMs = startOfToday - 6 * 86400000;
+        dayCount = 7;
+        phrase = 'this week';
+        rangeTitle = 'Last 7 days';
+      } else if (range === '30d') {
+        startMs = startOfToday - 29 * 86400000;
+        dayCount = 30;
+        phrase = 'in 30 days';
+        rangeTitle = 'Rolling last 30 days';
+      } else {
+        startMs = 0;
+        phrase = 'all time';
+        rangeTitle = 'All time (Active + Archive)';
+      }
+
+      const filtered = allEvents.filter(ev => {
+        const ms = new Date(ev.time).getTime();
+        return Number.isFinite(ms) && ms >= startMs;
+      });
+
+      if (range === 'all') {
+        const times = filtered.map(ev => new Date(ev.time).getTime()).filter(Number.isFinite);
+        if (times.length) {
+          const minT = Math.min(...times);
+          dayCount = Math.max(1, Math.ceil((now.getTime() - minT) / 86400000));
+        } else {
+          dayCount = 1;
+        }
+      }
+
+      const subEl = document.getElementById('analytics-range-subtitle');
+      if (subEl) subEl.textContent = `${rangeTitle} • ${filtered.length} logged event${filtered.length === 1 ? '' : 's'}`;
+
+      // Aggregate KPIs
+      let diapers = 0, wetD = 0, dirtyD = 0, bothD = 0, blowouts = 0;
+      let bfCount = 0, bfMin = 0, bfL = 0, bfR = 0;
+      let bottleCount = 0, bottleMl = 0, bmMl = 0, formulaMl = 0;
+      let pumpCount = 0, pumpMl = 0, pumpFedCount = 0;
+      let sleepCount = 0, sleepMin = 0;
+      let medCount = 0, tempCount = 0, maxTemp = null, tummyMin = 0, bathCount = 0, solidsCount = 0, spitCount = 0;
+
+      filtered.forEach(ev => {
+        switch (ev.type) {
+          case 'diaper': {
+            diapers += 1;
+            const dt = (ev.diaperType || 'wet').toLowerCase();
+            if (dt === 'both') bothD += 1;
+            else if (dt === 'dirty') dirtyD += 1;
+            else wetD += 1;
+            if (ev.blowout) blowouts += 1;
+            break;
+          }
+          case 'breastfeed':
+            bfCount += 1;
+            bfL += Number(ev.leftMin || 0);
+            bfR += Number(ev.rightMin || 0);
+            bfMin += Number(ev.leftMin || 0) + Number(ev.rightMin || 0);
+            break;
+          case 'bottle': {
+            bottleCount += 1;
+            const vol = Number(ev.volumeMl || 0);
+            bottleMl += vol;
+            if (ev.content === 'Formula') formulaMl += vol;
+            else bmMl += vol;
+            break;
+          }
+          case 'pump':
+            pumpCount += 1;
+            pumpMl += Number(ev.volumeMl || 0);
+            if (ev.storage === 'Fed immediately') pumpFedCount += 1;
+            break;
+          case 'sleep':
+            sleepCount += 1;
+            sleepMin += Number(ev.durationMin || 0);
+            break;
+          case 'medicine':
+            medCount += 1;
+            break;
+          case 'temperature':
+            tempCount += 1;
+            if (ev.tempC !== undefined && ev.tempC !== null) {
+              const tc = Number(ev.tempC);
+              if (Number.isFinite(tc) && (maxTemp === null || tc > maxTemp)) maxTemp = tc;
+            }
+            break;
+          case 'tummy':
+            tummyMin += Number(ev.durationMin || 0);
+            break;
+          case 'bath':
+            bathCount += 1;
+            break;
+          case 'solids':
+            solidsCount += 1;
+            break;
+          case 'spitup':
+            spitCount += 1;
+            break;
+        }
+      });
+
+      const totalFeeds = bfCount + bottleCount + pumpFedCount;
+      const sleepHrs = sleepMin / 60;
+      const avgSleepMin = sleepCount ? Math.round(sleepMin / sleepCount) : 0;
+
+      kpiWrap.innerHTML = `
+        <div class="card-surface rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3 shadow-sm">
+          <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400">🧷 Diapers</div>
+          <div class="text-2xl font-black tabular mt-0.5">${diapers}</div>
+          <div class="text-[11px] font-bold accent-text">${diapers} diaper${diapers === 1 ? '' : 's'} ${phrase}</div>
+          <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-1 tabular">${(diapers / dayCount).toFixed(1)}/day • W:${wetD} D:${dirtyD} B:${bothD}${blowouts ? ` • 💥${blowouts}` : ''}</div>
+        </div>
+        <div class="card-surface rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3 shadow-sm">
+          <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400">🍼 Feeds</div>
+          <div class="text-2xl font-black tabular mt-0.5">${totalFeeds}</div>
+          <div class="text-[11px] font-bold accent-text">${(totalFeeds / dayCount).toFixed(1)}/day • ${bottleMl} ml bottle</div>
+          <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-1 tabular">BF:${bfCount} (${bfMin}m) • Btl:${bottleCount} (BM:${bmMl} F:${formulaMl})</div>
+        </div>
+        <div class="card-surface rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3 shadow-sm">
+          <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400">😴 Sleep</div>
+          <div class="text-2xl font-black tabular mt-0.5">${sleepHrs.toFixed(1)}h</div>
+          <div class="text-[11px] font-bold accent-text">${(sleepHrs / dayCount).toFixed(1)}h/day</div>
+          <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-1 tabular">${sleepCount} session${sleepCount === 1 ? '' : 's'}${avgSleepMin ? ` • avg ${fmtDurationShort(avgSleepMin)}` : ''}</div>
+        </div>
+        <div class="card-surface rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3 shadow-sm">
+          <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400">🧴 Pumping</div>
+          <div class="text-2xl font-black tabular mt-0.5">${pumpMl} ml</div>
+          <div class="text-[11px] font-bold accent-text">${pumpCount} session${pumpCount === 1 ? '' : 's'} ${phrase}</div>
+          <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-1 tabular">${Math.round(pumpMl / dayCount)} ml/day • ${pumpCount ? Math.round(pumpMl / pumpCount) : 0} ml/session</div>
+        </div>`;
+
+      // Daily Bar Chart (7d for today/week, 30d for 30d/all)
+      const chartDays = (range === '30d' || range === 'all') ? 30 : 7;
+      const buckets = [];
+      const bucketMap = {};
+      for (let i = chartDays - 1; i >= 0; i--) {
+        const d = new Date(startOfToday - i * 86400000);
+        const key = localDayKey(d);
+        const label = chartDays <= 7
+          ? d.toLocaleDateString([], { weekday: 'short' })
+          : `${d.getMonth() + 1}/${d.getDate()}`;
+        const b = { key, label, value: 0 };
+        buckets.push(b);
+        bucketMap[key] = b;
+      }
+
+      allEvents.forEach(ev => {
+        const key = localDayKey(ev.time);
+        const b = bucketMap[key];
+        if (!b) return;
+        if (metric === 'diapers' && ev.type === 'diaper') b.value += 1;
+        else if (metric === 'feeds' && (ev.type === 'breastfeed' || ev.type === 'bottle' || (ev.type === 'pump' && ev.storage === 'Fed immediately'))) b.value += 1;
+        else if (metric === 'bottleMl' && ev.type === 'bottle') b.value += Number(ev.volumeMl || 0);
+        else if (metric === 'sleepHrs' && ev.type === 'sleep') b.value += Number(ev.durationMin || 0) / 60;
+        else if (metric === 'pumpMl' && ev.type === 'pump') b.value += Number(ev.volumeMl || 0);
+      });
+
+      const maxVal = Math.max(1, ...buckets.map(b => b.value));
+      const totalChartVal = buckets.reduce((a, b) => a + b.value, 0);
+      const unitLabel = { diapers: '', feeds: '', bottleMl: ' ml', sleepHrs: ' h', pumpMl: ' ml' }[metric] || '';
+      const fmtMetricVal = v => metric === 'sleepHrs' ? v.toFixed(1) : Math.round(v);
+
+      const capEl = document.getElementById('analytics-chart-caption');
+      if (capEl) capEl.textContent = `Last ${chartDays}d total: ${fmtMetricVal(totalChartVal)}${unitLabel}`;
+
+      const w = 340, h = 145, padL = 28, padR = 8, padT = 16, padB = 22;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+      const step = plotW / buckets.length;
+      const barW = Math.max(4, step * (chartDays <= 7 ? 0.56 : 0.68));
+      const todayKey = localDayKey(now);
+
+      const barsSvg = buckets.map((b, idx) => {
+        const bh = b.value > 0 ? Math.max(3, (b.value / maxVal) * plotH) : 1.5;
+        const x = padL + idx * step + (step - barW) / 2;
+        const y = padT + plotH - bh;
+        const isToday = b.key === todayKey;
+        const fill = b.value > 0 ? (isToday ? 'var(--accent-500)' : 'var(--accent-600)') : 'rgba(148,163,184,0.28)';
+        const showLabel = chartDays <= 7 || idx === 0 || idx === buckets.length - 1 || idx % 6 === 0;
+        const valText = (chartDays <= 7 && b.value > 0)
+          ? `<text x="${(x + barW / 2).toFixed(1)}" y="${Math.max(10, y - 3).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="700" fill="#94a3b8">${fmtMetricVal(b.value)}</text>`
+          : '';
+        const xText = showLabel
+          ? `<text x="${(x + barW / 2).toFixed(1)}" y="${h - 5}" text-anchor="middle" font-size="8.5" fill="${isToday ? '#22c55e' : '#64748b'}">${b.label}</text>`
+          : '';
+        return `<g><title>${b.key}: ${fmtMetricVal(b.value)}${unitLabel}</title><rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="${fill}" />${valText}${xText}</g>`;
+      }).join('');
+
+      chartWrap.innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" class="w-full h-auto">
+          <line x1="${padL}" y1="${padT}" x2="${w - padR}" y2="${padT}" stroke="rgba(148,163,184,0.18)" stroke-dasharray="3,3" />
+          <line x1="${padL}" y1="${padT + plotH}" x2="${w - padR}" y2="${padT + plotH}" stroke="rgba(148,163,184,0.3)" />
+          <text x="2" y="${padT + 4}" font-size="8.5" fill="#64748b">${fmtMetricVal(maxVal)}</text>
+          <text x="2" y="${padT + plotH}" font-size="8.5" fill="#64748b">0</text>
+          ${barsSvg}
+        </svg>`;
+
+      actWrap.innerHTML = `
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Health &amp; Activity (${rangeTitle})</div>
+        <div class="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
+          <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">💊 Medicine doses</span><span class="font-bold tabular">${medCount}</span></div>
+          <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">🌡️ Temp checks</span><span class="font-bold tabular">${tempCount}${maxTemp !== null ? ` (max ${maxTemp}°C)` : ''}</span></div>
+          <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">🐢 Tummy time</span><span class="font-bold tabular">${tummyMin}m</span></div>
+          <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">🛁 Baths</span><span class="font-bold tabular">${bathCount}</span></div>
+          <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">🥣 Solids</span><span class="font-bold tabular">${solidsCount}</span></div>
+          <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">🤮 Spit-ups</span><span class="font-bold tabular">${spitCount}</span></div>
+          <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">🤱 Breast L / R</span><span class="font-bold tabular">${bfL}m / ${bfR}m</span></div>
+        </div>`;
+    }
+
+    async function refreshArchiveView() {
+      const c = getChild();
+      const sumEl = document.getElementById('archive-summary-text');
+      if (sumEl) sumEl.textContent = 'Loading archived events...';
+      await fetchArchiveForChild(c.id, true);
+      renderArchiveList();
+    }
+
+    function renderArchiveList() {
+      const c = getChild();
+      const listEl = document.getElementById('archive-events-list');
+      const sumEl = document.getElementById('archive-summary-text');
+      if (!listEl) return;
+      const archived = Array.isArray(_archiveCache[c.id]) ? _archiveCache[c.id] : [];
+      const filterEl = document.getElementById('archive-type-filter');
+      const ftype = filterEl ? filterEl.value : 'all';
+      const filtered = ftype === 'all' ? archived : archived.filter(e => e.type === ftype);
+
+      if (sumEl) {
+        sumEl.textContent = archived.length
+          ? `${archived.length} archived event${archived.length === 1 ? '' : 's'} older than 30 days stored on server`
+          : 'No archived events yet — events older than 30 days move here automatically.';
+      }
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<p class="text-xs text-slate-500 dark:text-slate-400 py-2">${archived.length ? 'No archived events match this filter.' : 'Your full archive is stored safely on the server and will populate automatically as events pass 30 days.'}</p>`;
+        return;
+      }
+
+      const shown = filtered.slice(0, 100);
+      listEl.innerHTML = shown.map(ev => {
+        const t = new Date(ev.time).toLocaleString([], { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+        return `
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="text-lg shrink-0">${eventIcon(ev.type)}</span>
+              <div class="min-w-0">
+                <div class="text-xs font-bold truncate">${describeEvent(ev)}</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 tabular">${t}${ev.notes ? ` • ${ev.notes.replace(/</g, '&lt;')}` : ''}</div>
+              </div>
+            </div>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 font-bold shrink-0">Archived</span>
+          </div>`;
+      }).join('') + (filtered.length > 100 ? `<p class="text-[11px] text-slate-400 text-center pt-1">Showing latest 100 of ${filtered.length} archived events. Use Export CSV/JSON for the complete log.</p>` : '');
+    }
+
+    function buildLocalArchiveExport(c, fmt) {
+      const combined = getCombinedEventsForChild(c, true);
+      if (fmt === 'csv') {
+        const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const rows = [['Child', 'Time', 'Type', 'Details', 'DurationMin', 'VolumeMl', 'TempC', 'Notes']];
+        combined.forEach(ev => {
+          const dur = ev.durationMin ?? (ev.type === 'breastfeed' ? (Number(ev.leftMin || 0) + Number(ev.rightMin || 0)) : '');
+          rows.push([c.name, ev.time || '', ev.type || '', describeEvent(ev), dur, ev.volumeMl ?? '', ev.tempC ?? '', ev.notes || '']);
+        });
+        return rows.map(r => r.map(esc).join(',')).join('\n');
+      }
+      return JSON.stringify({
+        exportedAt: new Date().toISOString(),
+        totalEvents: combined.length,
+        children: {
+          [c.id]: { childId: c.id, childName: c.name, events: combined }
+        }
+      }, null, 2);
+    }
+
+    async function downloadFullArchive(fmt = 'json') {
+      const c = getChild();
+      const safeFmt = fmt === 'csv' ? 'csv' : 'json';
+      const mimeType = safeFmt === 'csv' ? 'text/csv;charset=utf-8;' : 'application/json';
+      const dateTag = new Date().toISOString().slice(0, 10);
+      let filename = `babyops-full-archive-${dateTag}.${safeFmt}`;
+      const url = `api/archive/export?child_id=${encodeURIComponent(c.id)}&format=${encodeURIComponent(safeFmt)}`;
+      let content = '';
+      try {
+        toast(`Preparing ${safeFmt.toUpperCase()} archive...`);
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const cd = res.headers.get('Content-Disposition') || '';
+        const match = cd.match(/filename="?([^";]+)"?/i);
+        if (match && match[1]) filename = match[1];
+        content = await res.text();
+      } catch (e) {
+        content = buildLocalArchiveExport(c, safeFmt);
+      }
+      await saveOrShareExport({
+        filename,
+        content,
+        mimeType,
+        directUrl: url,
+        title: `Full Archive (${safeFmt.toUpperCase()})`,
+        hadAsyncBefore: true
+      });
     }
 
     function interpolate(xs, ys, x) {
@@ -1666,6 +2357,11 @@
     function toggleScheduleDone(id) {
       const c = getChild();
       c.scheduleDone[id] = !c.scheduleDone[id];
+      if (c.scheduleDone[id]) {
+        delete c.deletedScheduleIds[id];
+      } else {
+        c.deletedScheduleIds[id] = Date.now();
+      }
       saveState();
       renderHealth();
       toast(c.scheduleDone[id] ? 'Marked as Done' : 'Unchecked');
@@ -1767,10 +2463,12 @@
         </div>
       `);
       document.getElementById('cv-save').onclick = () => {
+        const now = Date.now();
         const entry = {
-          id: ev ? ev.id : 'vax_' + Date.now(),
+          id: ev ? ev.id : 'vax_' + now,
           type: 'vaccine',
-          time: new Date(document.getElementById('cv-dt').value || Date.now()).toISOString(),
+          time: new Date(document.getElementById('cv-dt').value || now).toISOString(),
+          updatedAt: now,
           vaccineName: document.getElementById('cv-name').value.trim() || 'Custom Vaccine',
           brand: document.getElementById('cv-brand').value.trim(),
           lot: document.getElementById('cv-lot').value.trim(),
@@ -1778,6 +2476,7 @@
           site: document.getElementById('cv-site').value,
           notes: document.getElementById('cv-notes').value.trim()
         };
+        delete c.deletedEventIds[entry.id];
         if (ev) {
           const idx = c.events.findIndex(e => e.id === ev.id);
           if (idx >= 0) c.events[idx] = entry;
@@ -1790,6 +2489,7 @@
       if (del && ev) {
         del.onclick = () => {
           c.events = c.events.filter(e => e.id !== ev.id);
+          c.deletedEventIds[ev.id] = Date.now();
           saveState(); renderHealth(); closeModal(); toast('Vaccine deleted');
         };
       }
@@ -1840,7 +2540,7 @@
       const timeLabel = (type === 'breastfeed' || type === 'bottle') ? 'Feed Start Date & Time' : 'Date & Time';
       let fields = '';
       if (type === 'breastfeed') {
-        const lM = ev?.leftMin ?? prefill.leftMin ?? 10;
+        const lM = ev?.leftMin ?? prefill.leftMin ?? 0;
         const rM = ev?.rightMin ?? prefill.rightMin ?? 0;
         const side = ev?.side ?? (lM && rM ? 'both' : rM ? 'right' : 'left');
         fields = `
@@ -2012,13 +2712,22 @@
       }
 
       document.getElementById('ev-save').onclick = () => {
+        const nowTs = Date.now();
+        const prevMilk = { ...c.milkStock };
+        const prevDiaperSizes = { ...c.diaperSizes };
+        const prevDiaperCount = c.diaperStock.count;
+        const prevFeedTimer = c.timers?.feed ? { ...c.timers.feed } : null;
+        const prevCopy = ev ? { ...ev } : null;
         const obj = {
-          id: ev ? ev.id : 'ev_' + Date.now(),
+          id: ev ? ev.id : 'ev_' + nowTs + '_' + Math.random().toString(36).slice(2, 6),
           type,
-          time: new Date(document.getElementById('ev-time').value || Date.now()).toISOString(),
+          time: new Date(document.getElementById('ev-time').value || nowTs).toISOString(),
+          updatedAt: nowTs,
           notes: document.getElementById('ev-notes').value.trim()
         };
         let deductedStock = false;
+        let deductedSize = c.diaperStock.size || 'Newborn';
+        let touchedMilk = false;
         if (type === 'breastfeed') {
           obj.side = document.getElementById('ev-side').value;
           obj.leftMin = Number(document.getElementById('ev-lmin').value || 0);
@@ -2040,6 +2749,8 @@
             ms.emptyBags = Math.max(0, Number(ms.emptyBags ?? ms.bags ?? 0) - bagsUsed);
             ms.storedMl = Math.max(0, Number(ms.storedMl ?? ms.totalMl ?? 0) + obj.volumeMl);
             syncMilkTotals(ms);
+            c.milkStockUpdatedAt = nowTs;
+            touchedMilk = true;
           }
         } else if (type === 'bottle') {
           obj.volumeMl = Math.max(0, Number(document.getElementById('ev-vol').value || 0));
@@ -2050,20 +2761,22 @@
             const ms = c.milkStock;
             ms.storedMl = Math.max(0, Number(ms.storedMl ?? ms.totalMl ?? 0) - obj.volumeMl);
             syncMilkTotals(ms);
+            c.milkStockUpdatedAt = nowTs;
+            touchedMilk = true;
           }
         } else if (type === 'diaper') {
           obj.diaperType = document.getElementById('ev-dtype').value;
           obj.color = document.getElementById('ev-color').value;
           obj.cream = document.getElementById('ev-cream').checked;
           obj.blowout = document.getElementById('ev-blowout').checked;
-const deductChk = document.getElementById('ev-deduct-stock');
-        if (!ev && deductChk && deductChk.checked) {
-          const sz = c.diaperStock.size || 'Newborn';
-          c.diaperSizes[sz] = Math.max(0, Number(c.diaperSizes[sz] || 0) - 1);
-          c.diaperStock.count = Object.values(c.diaperSizes).reduce((a, b) => a + Number(b || 0), 0);
-          deductedStock = true;
-        }
-
+          const deductChk = document.getElementById('ev-deduct-stock');
+          if (!ev && deductChk && deductChk.checked) {
+            deductedSize = c.diaperStock.size || 'Newborn';
+            c.diaperSizes[deductedSize] = Math.max(0, Number(c.diaperSizes[deductedSize] || 0) - 1);
+            c.diaperStock.count = Object.values(c.diaperSizes).reduce((a, b) => a + Number(b || 0), 0);
+            c.diaperStockUpdatedAt = nowTs;
+            deductedStock = true;
+          }
         } else if (type === 'sleep') {
           obj.sleepType = document.getElementById('ev-stype').value;
           obj.durationMin = Number(document.getElementById('ev-dur').value || 0);
@@ -2095,9 +2808,7 @@ const deductChk = document.getElementById('ev-deduct-stock');
           obj.durationMin = Number(document.getElementById('ev-dur').value || 0);
         }
 
-        const prevMilk = { ...c.milkStock };
-        const prevFeedTimer = c.timers?.feed ? { ...c.timers.feed } : null;
-        const prevCopy = ev ? { ...ev } : null;
+        delete c.deletedEventIds[obj.id];
         if (ev) {
           const idx = c.events.findIndex(x => x.id === ev.id);
           if (idx >= 0) c.events[idx] = obj;
@@ -2110,22 +2821,33 @@ const deductChk = document.getElementById('ev-deduct-stock');
           const currentFeedStart = Number(c.timers.feed.feedStartedAt || 0);
           if (prefill.fromFeedTimer && !c.timers.feed.running) {
             c.timers.feed.feedStartedAt = 0;
+            c.timers.feed.updatedAt = nowTs;
           } else if (!ev && !c.timers.feed.running && currentFeedStart > 0 && evMs >= currentFeedStart) {
             c.timers.feed.feedStartedAt = 0;
+            c.timers.feed.updatedAt = nowTs;
           }
         }
         saveState(); renderAll(); closeModal();
 
-        toast(deductedStock ? `Saved (Diaper stock: ${c.diaperStock.count})` : 'Saved!', () => {
+        toast(deductedStock ? `Saved (${deductedSize}: ${c.diaperSizes[deductedSize]} left)` : 'Saved!', () => {
+          const undoTs = Date.now();
           if (prevCopy) {
             const idx = c.events.findIndex(x => x.id === obj.id);
-            if (idx >= 0) c.events[idx] = prevCopy;
+            if (idx >= 0) c.events[idx] = { ...prevCopy, updatedAt: undoTs };
           } else {
             c.events = c.events.filter(x => x.id !== obj.id);
-            if (deductedStock) c.diaperStock.count += 1;
-            c.milkStock = prevMilk;
+            c.deletedEventIds[obj.id] = undoTs;
+            if (deductedStock) {
+              c.diaperSizes = prevDiaperSizes;
+              c.diaperStock.count = prevDiaperCount;
+              c.diaperStockUpdatedAt = undoTs;
+            }
+            if (touchedMilk) {
+              c.milkStock = prevMilk;
+              c.milkStockUpdatedAt = undoTs;
+            }
           }
-          if (prevFeedTimer) c.timers.feed = prevFeedTimer;
+          if (prevFeedTimer) c.timers.feed = { ...prevFeedTimer, updatedAt: undoTs };
           saveState(); renderAll();
         });
       };
@@ -2135,9 +2857,12 @@ const deductChk = document.getElementById('ev-deduct-stock');
         delBtn.onclick = () => {
           const deleted = { ...ev };
           c.events = c.events.filter(x => x.id !== ev.id);
+          c.deletedEventIds[ev.id] = Date.now();
           saveState(); renderAll(); closeModal();
           toast('Deleted event', () => {
-            c.events.push(deleted);
+            const restoreTs = Date.now();
+            delete c.deletedEventIds[deleted.id];
+            c.events.push({ ...deleted, updatedAt: restoreTs });
             saveState(); renderAll();
           });
         };
@@ -2147,7 +2872,7 @@ const deductChk = document.getElementById('ev-deduct-stock');
     function openSettingsModal() {
       const c = getChild();
       openModal('Settings, Kids & Backup', `
-        <div class="text-[10px] text-slate-400 -mt-1">v1.3.4</div>
+        <div class="text-[10px] text-slate-400 -mt-1">v1.3.5</div>
         <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Active Child</span>
@@ -2176,13 +2901,17 @@ const deductChk = document.getElementById('ev-deduct-stock');
         <button type="button" id="set-save" class="w-full py-2.5 rounded-xl accent-bg font-bold">Save Settings</button>
 
         <div class="border-t border-slate-200 dark:border-slate-700 pt-3 space-y-2">
-          <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Data Backup & Pediatric Export</div>
+          <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Data Backup, Archive & Pediatric Export</div>
           <div class="grid grid-cols-2 gap-2">
             <button type="button" id="btn-export-json" class="py-2 rounded-xl bg-sky-100 dark:bg-sky-900/50 text-sky-800 dark:text-sky-100 text-xs font-bold">⬇ Export JSON</button>
             <label class="py-2 rounded-xl bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-100 text-xs font-bold text-center cursor-pointer">
               ⬆ Import JSON
               <input type="file" id="inp-import-json" accept="application/json" class="hidden" />
             </label>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="btn-archive-json" class="py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">📦 Full Archive JSON</button>
+            <button type="button" id="btn-archive-csv" class="py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">📊 Full Archive CSV</button>
           </div>
           <button type="button" id="btn-export-csv" class="w-full py-2 rounded-xl bg-indigo-100 dark:bg-indigo-900/50 text-indigo-800 dark:text-indigo-100 text-xs font-bold">🩺 Export Pediatrician CSV (Growth + Vaccines + Temps)</button>
           ${state.children.length > 1 ? `<button type="button" id="set-del-child" class="w-full py-2 rounded-xl bg-amber-100 text-amber-800 text-xs font-bold">Remove Current Child (${c.name})</button>` : ''}
@@ -2209,6 +2938,8 @@ const deductChk = document.getElementById('ev-deduct-stock');
       const delChildBtn = document.getElementById('set-del-child');
       if (delChildBtn) {
         delChildBtn.onclick = () => {
+          if (!state.deletedChildIds || typeof state.deletedChildIds !== 'object') state.deletedChildIds = {};
+          state.deletedChildIds[c.id] = Date.now();
           state.children = state.children.filter(x => x.id !== c.id);
           state.activeChildId = state.children[0].id;
           saveState(); renderAll(); closeModal(); toast('Child removed');
@@ -2216,16 +2947,16 @@ const deductChk = document.getElementById('ev-deduct-stock');
       }
 
       document.getElementById('btn-export-json').onclick = () => {
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `babyops-backup-${new Date().toISOString().slice(0,10)}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-        toast('Backup downloaded!');
+        saveOrShareExport({
+          filename: `babyops-backup-${new Date().toISOString().slice(0,10)}.json`,
+          content: JSON.stringify(state, null, 2),
+          mimeType: 'application/json',
+          title: 'Full Backup JSON'
+        });
       };
 
+      document.getElementById('btn-archive-json').onclick = () => downloadFullArchive('json');
+      document.getElementById('btn-archive-csv').onclick = () => downloadFullArchive('csv');
       document.getElementById('btn-export-csv').onclick = exportPediatricCSV;
 
       document.getElementById('inp-import-json').onchange = (e) => {
@@ -2237,7 +2968,7 @@ const deductChk = document.getElementById('ev-deduct-stock');
             const data = JSON.parse(r.result);
             if (!data || !Array.isArray(data.children)) { toast('Invalid backup file'); return; }
             state = { ...defaultState(), ...data };
-            applyTheme(); saveState(); renderAll(); closeModal(); toast('Backup restored!');
+            applyTheme(); saveState({ replaceAll: true }); renderAll(); closeModal(); toast('Backup restored!');
           } catch (err) { toast('Could not read JSON'); }
         };
         r.readAsText(f);
@@ -2246,7 +2977,7 @@ const deductChk = document.getElementById('ev-deduct-stock');
       document.getElementById('set-reset').onclick = () => {
         localStorage.removeItem(STORAGE_KEY);
         state = defaultState();
-        applyTheme(); saveState(); renderAll(); closeModal(); toast('All data wiped');
+        applyTheme(); saveState({ replaceAll: true }); renderAll(); closeModal(); toast('All data wiped');
       };
     }
 
@@ -2264,13 +2995,16 @@ const deductChk = document.getElementById('ev-deduct-stock');
         </div>
       `);
       document.getElementById('gm-save').onclick = () => {
+        const nowTs = Date.now();
         const entry = {
-          id: existing ? existing.id : 'g_' + Date.now(),
+          id: existing ? existing.id : 'g_' + nowTs,
           date: document.getElementById('gm-date').value,
           weight: Number(document.getElementById('gm-w').value || 0),
           height: Number(document.getElementById('gm-h').value || 0),
-          head: Number(document.getElementById('gm-hd').value || 0)
+          head: Number(document.getElementById('gm-hd').value || 0),
+          updatedAt: nowTs
         };
+        delete c.deletedGrowthIds[entry.id];
         if (existing) {
           const idx = c.growth.findIndex(x => x.id === existing.id);
           if (idx >= 0) c.growth[idx] = entry;
@@ -2283,6 +3017,7 @@ const deductChk = document.getElementById('ev-deduct-stock');
       if (delBtn && existing) {
         delBtn.onclick = () => {
           c.growth = c.growth.filter(x => x.id !== existing.id);
+          c.deletedGrowthIds[existing.id] = Date.now();
           saveState(); renderGrowth(); closeModal(); toast('Measurement deleted');
         };
       }
@@ -2329,6 +3064,7 @@ function switchTab(tab) {
       t.running = true;
       t.activeSide = side;
       t.lastTick = now;
+      t.updatedAt = now;
       saveState();
       updateTimerDOM(now);
     }
@@ -2357,12 +3093,12 @@ function renderAll() {
       state.activeChildId = e.target.value;
       saveState();
       renderAll();
+      if (_timelineView === 'archive') refreshArchiveView();
+      else if (_timelineView === 'analytics' && _analyticsRange === 'all') {
+        fetchArchiveForChild(state.activeChildId).then(() => renderAnalytics());
+      }
     });
-    document.getElementById('timeline-prune-btn').addEventListener('click', () => {
-      const removed = autoPruneOldMonthEvents(true);
-      renderTimeline();
-      toast(removed > 0 ? `Cleared ${removed} old non-health events` : 'No prior-month non-health events');
-    });
+    document.getElementById('header-stats-btn').addEventListener('click', openAnalyticsTab);
     ['DE', 'US', 'CH'].forEach(r => {
       document.getElementById(`std-chk-${r}`).addEventListener('change', (e) => {
         state.enabledStandards[r] = e.target.checked;
@@ -2406,11 +3142,11 @@ function renderAll() {
       const startedAt = Number(ft.feedStartedAt || 0);
       const lMin = Math.round(ft.leftMs / 60000);
       const rMin = Math.round(ft.rightMs / 60000);
-      c.timers.feed = { running: false, activeSide: null, leftMs: 0, rightMs: 0, lastTick: 0, feedStartedAt: startedAt };
+      c.timers.feed = { running: false, activeSide: null, leftMs: 0, rightMs: 0, lastTick: 0, feedStartedAt: startedAt, updatedAt: now };
       saveState();
       updateTimerDOM(now);
       openEventModal('breastfeed', null, {
-        leftMin: lMin || (rMin ? 0 : 1),
+        leftMin: lMin,
         rightMin: rMin,
         time: startedAt || now,
         fromFeedTimer: true
@@ -2422,43 +3158,54 @@ function renderAll() {
     document.getElementById('pump-btn-switch').addEventListener('click', () => switchDualTimer('pump'));
     document.getElementById('pump-btn-log').addEventListener('click', () => {
       const c = getChild();
+      const now = Date.now();
       const lMin = Math.round(c.timers.pump.leftMs / 60000);
       const rMin = Math.round(c.timers.pump.rightMs / 60000);
-      c.timers.pump = { running: false, activeSide: null, leftMs: 0, rightMs: 0, lastTick: 0 };
+      c.timers.pump = { running: false, activeSide: null, leftMs: 0, rightMs: 0, lastTick: 0, updatedAt: now };
       saveState();
       openEventModal('pump', null, { side: 'both', durationMin: lMin || rMin || 0 });
     });
 
     document.getElementById('sleep-btn-toggle').addEventListener('click', () => {
       const c = getChild();
+      const now = Date.now();
       if (c.timers.sleep.running) {
-        const dur = Math.max(1, Math.round((Date.now() - c.timers.sleep.startMs) / 60000));
-        c.timers.sleep = { running: false, startMs: 0 };
+        const dur = Math.max(1, Math.round((now - c.timers.sleep.startMs) / 60000));
+        c.timers.sleep = { running: false, startMs: 0, updatedAt: now };
         saveState();
         openEventModal('sleep', null, { durationMin: dur });
       } else {
-        c.timers.sleep = { running: true, startMs: Date.now() };
+        c.timers.sleep = { running: true, startMs: now, updatedAt: now };
         saveState();
-        updateTimerDOM(Date.now());
+        updateTimerDOM(now);
       }
     });
 
     document.getElementById('tummy-btn-toggle').addEventListener('click', () => {
       const c = getChild();
+      const now = Date.now();
       c.timers.tummy.running = !c.timers.tummy.running;
-      c.timers.tummy.lastTick = Date.now();
+      c.timers.tummy.lastTick = now;
+      c.timers.tummy.updatedAt = now;
       saveState();
-      updateTimerDOM(Date.now());
+      updateTimerDOM(now);
     });
     document.getElementById('tummy-btn-log').addEventListener('click', () => {
       const c = getChild();
+      const now = Date.now();
       const dur = Math.max(1, Math.round(c.timers.tummy.elapsedMs / 60000));
-      c.timers.tummy = { running: false, elapsedMs: 0, lastTick: 0 };
+      c.timers.tummy = { running: false, elapsedMs: 0, lastTick: 0, updatedAt: now };
       saveState();
       openEventModal('tummy', null, { durationMin: dur });
     });
 
-    autoPruneOldMonthEvents();
+    // Immediate mobile wake-up / reconnect sync
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') pullStateFromHA();
+    });
+    window.addEventListener('focus', () => pullStateFromHA());
+    window.addEventListener('online', () => pullStateFromHA());
+
     applyTheme();
     tickTimers();
     renderAll();
